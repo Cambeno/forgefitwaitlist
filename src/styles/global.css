@@ -11,19 +11,36 @@
 :root {
   color-scheme: dark;
 
+  /* Surfaces & Ground */
   --bg: #0a0a0c;
   --bg-2: #111114;
   --bg-3: #1a1a1f;
+  --surface-1: #1a1c20;
+  --surface-2: #24262b;
+  --surface-3: #2e3137;
 
+  /* Text colors */
   --text: #f4f4f6;
   --text-2: #9a9aa2;
   --text-3: #7d7d84;
+  --text-inverse: #0a0a0c;
 
+  /* Accents */
   --lime: #b5f23d;
   --lime-dark: #7dc728;
+  --lime-glow: rgba(181, 242, 61, 0.35);
+  --heat: #ff9f0a;
+  --heat-glow: rgba(255, 159, 10, 0.4);
+
+  /* Recovery Ramps */
+  --recovery-high: #4ade80;
+  --recovery-mid: #facc15;
+  --recovery-low: #f87171;
+  --metric-strain: #60a5fa;
+
   --ink: #06060a;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-2: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
 
   --display: 'Archivo', system-ui, -apple-system, sans-serif;
   --body: 'Barlow', system-ui, -apple-system, sans-serif;
@@ -40,7 +57,6 @@
 
 html {
   scroll-behavior: smooth;
-  /* Anchor links in long guides shouldn't land under the sticky header. */
   scroll-padding-top: 84px;
 }
 
@@ -51,6 +67,21 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  position: relative;
+}
+
+/* Ambient Top Radial Background Glow */
+body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 700px;
+  background: radial-gradient(55% 45% at 50% 0%, rgba(74, 86, 98, 0.18), rgba(181, 242, 61, 0.06) 60%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 img {
@@ -62,7 +93,6 @@ a {
   color: inherit;
 }
 
-/* Visible focus for keyboard users — the original page had none. */
 :focus-visible {
   outline: 2px solid var(--lime);
   outline-offset: 3px;
@@ -73,9 +103,10 @@ a {
   max-width: var(--wrap);
   margin: 0 auto;
   padding: 0 clamp(20px, 4vw, 40px);
+  position: relative;
+  z-index: 1;
 }
 
-/* Skip link — keyboard users shouldn't have to tab the whole nav. */
 .skip {
   position: absolute;
   left: -9999px;
@@ -102,6 +133,10 @@ h4 {
   line-height: 1.08;
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 .kicker {
   font-weight: 700;
   font-size: 12px;
@@ -109,6 +144,26 @@ h4 {
   text-transform: uppercase;
   color: var(--lime);
   margin-bottom: 14px;
+}
+
+/* ── Glassmorphic Card System ────────────────────────────────────────── */
+.glass-card {
+  background: rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-card-interactive {
+  cursor: pointer;
+}
+
+.glass-card-interactive:hover {
+  border-color: rgba(181, 242, 61, 0.35);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.5), 0 0 20px -5px rgba(181, 242, 61, 0.15);
 }
 
 /* ── Buttons ──────────────────────────────────────────────────────────── */
@@ -123,26 +178,32 @@ h4 {
   color: var(--ink);
   background: var(--lime);
   border: 0;
-  border-radius: 12px;
-  padding: 14px 24px;
+  border-radius: 999px;
+  padding: 14px 28px;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 0 24px -6px var(--lime-glow);
 }
 .btn:hover {
   background: #c4ff52;
+  box-shadow: 0 0 32px -4px rgba(181, 242, 61, 0.6);
+  transform: translateY(-1px);
 }
 .btn:active {
   transform: scale(0.97);
 }
 .btn-ghost {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(8px);
   color: var(--text);
   border: 1px solid var(--line-2);
+  box-shadow: none;
 }
 .btn-ghost:hover {
-  background: var(--bg-2);
+  background: var(--surface-2);
   border-color: var(--lime);
+  color: #ffffff;
 }
 
 /* ── Reveal on scroll (shared by every page) ──────────────────────────── */

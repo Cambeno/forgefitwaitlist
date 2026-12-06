@@ -23,6 +23,7 @@ const sections = [
     body: 'Most AI fitness features are a chat window with a system prompt. Ember reads your actual history (your PRs, your last session, your recovery this morning) before it answers.',
     points: [
       ['Ask anything', 'Answers built on your own numbers rather than generic templates.'],
+      ['Plans built or imported', 'Ember builds and schedules a full training plan, or imports the one you already run from pasted text or a photo.'],
       ['Full workouts in seconds', 'Generated to your goal, your available equipment, and how recovered you are today.'],
       ['Logs while you train', 'Tell it "log 100 for 8" mid-session and the set lands in the workout you\'re in.'],
       ['Program critique', 'Paste any programme, or photograph one, and get a structured verdict on what works, what\'s broken, and what to change.'],
@@ -35,9 +36,9 @@ const sections = [
     title: 'Train hard when you\'re primed. Back off when you\'re not.',
     body: 'Connect Apple Health and ForgeFit reads sleep, HRV and resting heart rate into a single readiness score, then scales your programming to match.',
     points: [
-      ['Recovery, strain and heat', 'Three numbers that tell you how hard today should be, every morning.'],
+      ['Recovery, strain and sleep', 'Three numbers that tell you how hard today should be, every morning.'],
       ['No junk volume', 'Under-recovered days get lighter loads automatically rather than a session you grind through and regret.'],
-      ['Read-only, always', 'ForgeFit never writes to your Health record, never uses health data for advertising, and never shares it.'],
+      ['Read-only, always', 'ForgeFit never writes to your Health record and never sells health data or uses it for advertising. It only reaches our AI providers if you turn AI features on, and you can turn them off any time.'],
     ],
   },
   {
@@ -49,16 +50,19 @@ const sections = [
       ['Strength over time', 'Estimated 1RM tracked per lift so progress is visible even when your rep ranges change.'],
       ['Muscle balance', 'Weekly set counts per muscle group, so lagging areas are something you see rather than guess.'],
       ['Progress photos', 'Stored privately, visible only to you, comparable side by side over time.'],
+      ['Bring your history', 'Import your past workouts from Strong as a CSV, so your PRs and charts start full.'],
     ],
   },
   {
     id: 'ranks',
     kicker: 'The Forge',
-    title: 'Ranks earned from real lifted volume',
-    body: 'Seven gem tiers from Copper to Prismatic, and thirty-five achievements. None of it is awarded for logging in: it is calculated from the weight you actually moved.',
+    title: 'Ranks earned from real strength and consistency',
+    body: 'Seven gem tiers from Copper to Prismatic, thirty-five achievements and a mastery track for every exercise. None of it is awarded for logging in: it is calculated from the weight you actually lift and how consistently you train.',
     points: [
       ['Seven tiers', 'Copper, Silver, Gold, Diamond, Emerald, Ruby, Prismatic.'],
       ['35 achievements', 'Milestones across the big five lifts and total training volume.'],
+      ['Masteries', 'Every exercise levels up through seven tiers as you train it, whatever weight you start at.'],
+      ['A lapse costs points, never a tier', 'Miss a week and your rank dips, but the gem you earned stays yours.'],
       ['A trophy case that means something', 'Because there is no way to buy it.'],
     ],
   },
@@ -123,6 +127,7 @@ const schema = {
       <h2>Get in early.</h2>
       <p>ForgeFit launches soon on the App Store. Waitlist members get first access.</p>
       <SignupForm hint="Free at launch. No spam." />
+      <p class="road-link"><a href="/#roadmap">See what's coming next →</a></p>
     </div>
   </section>
 </Base>
@@ -184,6 +189,8 @@ const schema = {
   .final h2 { font-weight: 900; font-size: clamp(30px, 4.6vw, 48px); text-transform: uppercase; }
   .final p { margin: 16px auto 0; color: var(--text-2); max-width: 46ch; }
   .final :global(.signup) { margin: 28px auto 0; }
+  .road-link { margin-top: 20px; font-size: 15px; }
+  .road-link a { color: var(--lime); font-weight: 600; text-decoration: none; }
 
   @media (max-width: 700px) {
     .points li { grid-template-columns: 1fr; gap: 6px; }

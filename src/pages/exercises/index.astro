@@ -26,6 +26,29 @@ const schema = {
         a programme. {exercises.length} exercises across {MUSCLE_GROUPS.length} muscle groups.
       </p>
 
+      <!-- Search-first, the way shadcn's Command pattern works: type to narrow,
+           "/" to focus from anywhere, Escape to clear. -->
+      <div class="search">
+        <svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <input
+          type="search"
+          id="ex-search"
+          placeholder="Search exercises, muscles or equipment"
+          autocomplete="off"
+          aria-label="Search exercises"
+          aria-describedby="ex-count"
+        />
+        <button class="s-clear" type="button" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+        <kbd class="s-kbd" aria-hidden="true">/</kbd>
+      </div>
+
       <div class="filters" role="group" aria-label="Filter by muscle group">
         <button class="chip is-active" data-filter="all">All</button>
         {
@@ -36,6 +59,10 @@ const schema = {
           ))
         }
       </div>
+
+      <p class="count" id="ex-count" role="status" aria-live="polite">
+        Showing all {exercises.length} exercises
+      </p>
     </div>
   </section>
 
@@ -60,7 +87,22 @@ const schema = {
                   <span>Level</span>
                 </div>
                 {items.map((e) => (
-                  <a class="row" href={`/exercises/${e.slug}`}>
+                  <a
+                    class="row"
+                    href={`/exercises/${e.slug}`}
+                    data-search={[
+                      e.name,
+                      ...e.aliases,
+                      e.equipment,
+                      e.mechanics,
+                      e.difficulty,
+                      e.muscleGroup,
+                      ...e.primary,
+                      ...e.secondary,
+                    ]
+                      .join(' ')
+                      .toLowerCase()}
+                  >
                     <span class="r-name">
                       <b>{e.name}</b>
                       <em>{e.summary}</em>
@@ -76,7 +118,14 @@ const schema = {
         })
       }
 
-      <p class="empty" hidden>No exercises in that group yet.</p>
+      <div class="empty" hidden>
+        <p class="e-title">No matches</p>
+        <p class="e-sub">
+          Nothing matched <b class="e-term"></b>. Try a muscle, a piece of equipment, or a
+          shorter term.
+        </p>
+        <button class="btn-ghost e-reset" type="button">Clear search</button>
+      </div>
     </div>
   </section>
 </Base>
@@ -92,7 +141,91 @@ const schema = {
     line-height: 1.6;
   }
 
-  .filters { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px; }
+  /* ── Search field ────────────────────────────────────── */
+  .search {
+    position: relative;
+    margin-top: 30px;
+    max-width: 520px;
+  }
+  .search input {
+    width: 100%;
+    font-family: var(--body);
+    font-size: 16px;
+    color: var(--text);
+    background: var(--bg-2);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    padding: 14px 76px 14px 46px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .search input::placeholder { color: var(--text-3); }
+  .search input:focus {
+    border-color: var(--lime);
+    box-shadow: 0 0 0 3px rgba(181, 242, 61, 0.14);
+  }
+  /* The UA's own clear affordance would sit beside ours. */
+  .search input::-webkit-search-cancel-button { display: none; }
+
+  .s-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--text-3);
+    pointer-events: none;
+  }
+  .s-clear {
+    position: absolute;
+    right: 46px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-3);
+    cursor: pointer;
+  }
+  .s-clear:hover { background: var(--bg-3); color: var(--text); }
+  .s-clear svg { width: 15px; height: 15px; }
+  /* `display: grid` above outranks the UA sheet's [hidden] { display: none },
+     so the attribute has to be honoured explicitly or the × never hides. */
+  .s-clear[hidden] { display: none; }
+
+  .s-kbd {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--text-3);
+    background: var(--bg-3);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 8px;
+    pointer-events: none;
+  }
+  .search:focus-within .s-kbd { opacity: 0; }
+
+  .count {
+    margin-top: 16px;
+    font-size: 13.5px;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filters { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
     font-family: var(--body);
     font-size: 14px;
@@ -129,6 +262,11 @@ const schema = {
   /* Dense rows rather than a card grid. An exercise is a fact, so it gets a
      row; the boxes were adding weight without adding information. */
   .rows { border-top: 1px solid var(--line); }
+
+  /* Search toggles [hidden] on rows, and `display: grid` below outranks the UA
+     sheet's [hidden] { display: none } — without this the filter would compute
+     correctly and change nothing on screen. */
+  .row[hidden] { display: none; }
 
   .row {
     display: grid;
@@ -181,7 +319,24 @@ const schema = {
   .r-meta { font-size: 14px; color: var(--text-2); }
   .r-level { color: var(--text-3); }
 
-  .empty { margin-top: 40px; color: var(--text-3); font-size: 16px; }
+  .empty {
+    margin-top: 48px;
+    padding: clamp(32px, 6vw, 56px) 24px;
+    text-align: center;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+  .e-title { font-family: var(--display); font-weight: 900; font-size: 20px; }
+  .e-sub {
+    margin: 10px auto 20px;
+    max-width: 44ch;
+    font-size: 15.5px;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .e-sub b { color: var(--text); font-weight: 600; }
+  .e-reset { font-size: 14px; padding: 10px 20px; }
 
   /* Below the breakpoint the columns collapse into a labelled stack, so the
      metadata stays readable instead of being squeezed into 40px columns. */
@@ -216,27 +371,109 @@ const schema = {
 <script>
   const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
   const groups = document.querySelectorAll<HTMLElement>('.group');
+  const rows = document.querySelectorAll<HTMLAnchorElement>('a.row');
   const empty = document.querySelector<HTMLElement>('.empty');
+  const emptyTerm = document.querySelector<HTMLElement>('.e-term');
+  const resetBtn = document.querySelector<HTMLButtonElement>('.e-reset');
+  const input = document.querySelector<HTMLInputElement>('#ex-search');
+  const clearBtn = document.querySelector<HTMLButtonElement>('.s-clear');
+  const count = document.querySelector<HTMLElement>('#ex-count');
+
+  const TOTAL = rows.length;
+  let group = 'all';
+  let query = '';
+
+  /**
+   * Single source of truth for visibility. Group chips and the search box both
+   * just set state and call this, so the two filters compose instead of
+   * fighting each other for control of the DOM.
+   */
+  function apply() {
+    const q = query.trim().toLowerCase();
+    const terms = q ? q.split(/\s+/) : [];
+    let shown = 0;
+
+    groups.forEach((g) => {
+      const groupOk = group === 'all' || g.dataset.group === group;
+      let inGroup = 0;
+
+      g.querySelectorAll<HTMLAnchorElement>('a.row').forEach((row) => {
+        const hay = row.dataset.search || '';
+        // Every term must appear, so "barbell chest" narrows rather than widens.
+        const match = groupOk && terms.every((t) => hay.includes(t));
+        row.hidden = !match;
+        if (match) inGroup++;
+      });
+
+      // Hide the whole block (heading, column header) when nothing survives.
+      g.hidden = inGroup === 0;
+      const c = g.querySelector<HTMLElement>('.g-count');
+      if (c) c.textContent = String(inGroup);
+      shown += inGroup;
+    });
+
+    if (empty) empty.hidden = shown > 0;
+    if (emptyTerm) emptyTerm.textContent = query.trim();
+    if (clearBtn) clearBtn.hidden = q.length === 0;
+
+    if (count) {
+      if (shown === TOTAL) count.textContent = `Showing all ${TOTAL} exercises`;
+      else count.textContent = `${shown} of ${TOTAL} exercise${shown === 1 ? '' : 's'}`;
+    }
+  }
 
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
-      const filter = chip.dataset.filter!;
+      group = chip.dataset.filter!;
       chips.forEach((c) => c.classList.toggle('is-active', c === chip));
-
-      let visible = 0;
-      groups.forEach((g) => {
-        const show = filter === 'all' || g.dataset.group === filter;
-        g.hidden = !show;
-        if (show) visible++;
-      });
-      if (empty) empty.hidden = visible > 0;
+      apply();
     });
   });
 
-  // Deep link support: /exercises?group=Legs, used by the breadcrumb on each
-  // exercise page.
-  const requested = new URLSearchParams(location.search).get('group');
-  if (requested) {
-    document.querySelector<HTMLButtonElement>(`.chip[data-filter="${CSS.escape(requested)}"]`)?.click();
+  input?.addEventListener('input', () => {
+    query = input.value;
+    apply();
+  });
+
+  function clearSearch(focus = true) {
+    if (!input) return;
+    input.value = '';
+    query = '';
+    apply();
+    if (focus) input.focus();
   }
+
+  clearBtn?.addEventListener('click', () => clearSearch());
+  resetBtn?.addEventListener('click', () => clearSearch());
+
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') clearSearch();
+  });
+
+  // "/" focuses search from anywhere on the page, the cmdk convention. Ignored
+  // while typing in another field so it never hijacks real input.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const el = document.activeElement as HTMLElement | null;
+    const typing =
+      el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+    if (typing) return;
+    e.preventDefault();
+    input?.focus();
+    input?.select();
+  });
+
+  // Deep link support: /exercises?group=Legs, used by the breadcrumb on each
+  // exercise page. Also /exercises?q=bench.
+  const params = new URLSearchParams(location.search);
+  const requestedGroup = params.get('group');
+  if (requestedGroup) {
+    document.querySelector<HTMLButtonElement>(`.chip[data-filter="${CSS.escape(requestedGroup)}"]`)?.click();
+  }
+  const requestedQuery = params.get('q');
+  if (requestedQuery && input) {
+    input.value = requestedQuery;
+    query = requestedQuery;
+  }
+  apply();
 </script>
