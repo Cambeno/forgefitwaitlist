@@ -89,7 +89,13 @@ function getClientIP(req) {
 }
 
 async function checkRateLimit(ip) {
-  const { data } = await supabase.rpc('check_rate_limit', { check_ip: ip });
+  // Per connection, not per person: a whole gym, campus or mobile carrier can
+  // share one address, so the database default of 3 an hour locked real people out.
+  const { data } = await supabase.rpc('check_rate_limit', {
+    check_ip: ip,
+    max_attempts: 20,
+    window_minutes: 60,
+  });
   return data === true;
 }
 
