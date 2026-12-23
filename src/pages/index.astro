@@ -4,6 +4,8 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SignupForm from '../components/SignupForm.astro';
 import Ember from '../components/Ember.astro';
+import EmberChat from '../components/EmberChat.astro';
+import Readiness from '../components/Readiness.astro';
 import DotF from '../components/DotF.astro';
 import appHome from '../assets/app-home.png';
 import appWorkout from '../assets/app-workout.png';
@@ -46,15 +48,15 @@ const schema = [
   <!-- One light source on the whole page: Ember. Everything in the hero is lit
        by it or in shadow. It heats up as you type (see SignupForm). -->
   <section class="hero" id="top" aria-label="ForgeFit">
-    <!-- The stage is one block sized off the flame, so the peak, the flame and
-         the anvil stay lined up at every width. -->
+    <!-- The stage is one block sized off the flame, so the peak and
+         the flame stay lined up at every width. -->
     <div class="stage" aria-hidden="true">
       <img class="range" src="/ember/mountains.webp" alt="" width="3000" height="1300" fetchpriority="high" />
       <div class="shade"></div>
-      <img class="anvil" src="/ember/anvil.webp" alt="" width="1200" height="441" />
       <Ember class="hero-ember" eager />
     </div>
     <canvas id="sparks" aria-hidden="true"></canvas>
+    <DotF class="hero-f" />
 
     <div class="wrap hero-inner">
       <h1><span>Train smarter.</span> <span>Get stronger.</span></h1>
@@ -129,17 +131,12 @@ const schema = [
         <h2>A coach that has actually read your training log.</h2>
         <p class="ember-sub">
           Ember knows your history, your PRs and your plan, and programs today's session from what
-          your body did this week. Go on, ask.
+          your body did this week. Go on, talk to it.
         </p>
       </div>
-      <div class="talk rv">
-        <div class="asks" role="group" aria-label="Example questions for Ember">
-          <button type="button" class="ask" data-prompt="0" aria-pressed="true">What should I train today?</button>
-          <button type="button" class="ask" data-prompt="1" aria-pressed="false">Critique my push session</button>
-          <button type="button" class="ask" data-prompt="2" aria-pressed="false">Should I deload this week?</button>
-        </div>
-        <p class="answer" id="ember-answer" aria-live="polite">Recovery's at <b>72%</b>, you're primed. Push day: your bench is 2.5kg off a PR, so we're opening heavy. 4×6 at 80kg, then chase it.</p>
-        <p class="answer-note">Example answers. In the app, Ember uses your own numbers.</p>
+      <div class="rv">
+        <EmberChat />
+        <p class="answer-note">A demo with example numbers. In the app, Ember uses yours.</p>
       </div>
     </div>
   </section>
@@ -155,7 +152,7 @@ const schema = [
           with it automatically.
         </p>
         <ul class="feat-list">
-          <li><b>Readiness, sleep, strain and energy</b>&nbsp;<span>at a glance, every morning.</span></li>
+          <li><b>Body battery.</b>&nbsp;<span>What you woke up with, minus what today has taken out of you.</span></li>
           <li>
             <b>No junk volume.</b>&nbsp;<span
               >Under-recovered days get lighter loads and smarter work, automatically.</span
@@ -168,21 +165,8 @@ const schema = [
           </li>
         </ul>
       </div>
-      <div class="sec-visual rv" aria-hidden="true">
-        <div class="rings">
-          <div class="ring-item">
-            <div class="ring" style="--c:var(--lime)" data-p="67"><b>67<i>%</i></b></div>
-            <span>Readiness</span>
-          </div>
-          <div class="ring-item">
-            <div class="ring" style="--c:#A9BBD0" data-p="91"><b>91<i>%</i></b></div>
-            <span>Sleep</span>
-          </div>
-          <div class="ring-item">
-            <div class="ring" style="--c:#F5C93F" data-p="66"><b>66<i>%</i></b></div>
-            <span>Energy</span>
-          </div>
-        </div>
+      <div class="sec-visual rv">
+        <Readiness />
       </div>
     </div>
   </section>
@@ -314,12 +298,12 @@ const schema = [
     isolation: isolate;
   }
   .stage {
-    --w: min(41vw, 64svh, 560px);
+    --w: min(44vw, 82svh, 660px);
     position: absolute;
     width: var(--w);
     height: calc(var(--w) * 1.25);
-    right: max(4vw, calc(50% - 600px));
-    top: calc(47% - var(--w) * 0.72);
+    right: max(-1vw, calc(50% - 680px));
+    top: calc(49% - var(--w) * 0.68);
   }
   .range {
     position: absolute;
@@ -338,16 +322,6 @@ const schema = [
     inset: 10% 0 8%;
     background: radial-gradient(closest-side, rgba(5, 8, 2, 0.84), rgba(5, 8, 2, 0.5) 52%, transparent);
   }
-  /* The flame's foot is 84% down its frame; it stands on the anvil's face there. */
-  .anvil {
-    position: absolute;
-    left: 50%;
-    top: 81.5%;
-    width: 100%;
-    max-width: none;
-    height: auto;
-    margin-left: -41.5%;
-  }
   #sparks {
     position: absolute;
     inset: 0;
@@ -361,6 +335,20 @@ const schema = [
     inset: auto 0 0;
     height: 90px;
     background: linear-gradient(transparent, var(--bg));
+    pointer-events: none;
+  }
+  /* The mark glows behind the headline, above the veil and under the copy. */
+  .hero :global(.hero-f) {
+    position: absolute;
+    z-index: 1;
+    left: max(16px, calc(50% - 610px));
+    top: 50%;
+    height: min(86%, 720px);
+    translate: 0 -50%;
+    opacity: 0.58;
+    /* Full strength behind the headline, faint behind the small text. */
+    -webkit-mask-image: linear-gradient(#000 40%, rgba(0, 0, 0, 0.3) 52%);
+    mask-image: linear-gradient(#000 40%, rgba(0, 0, 0, 0.3) 52%);
     pointer-events: none;
   }
   /* Keeps the copy off the lit part of the sky. */
@@ -485,87 +473,10 @@ const schema = [
     translate: 0 -50%;
   }
   .coach :global(.ember-halo) { inset: -4%; }
-  .coach-inner { display: grid; justify-items: end; gap: 40px; z-index: 1; }
+  .coach-inner { display: grid; justify-items: end; gap: 30px; z-index: 1; }
   .coach-inner > div { width: min(100%, 580px); }
   .ember-sub { margin-top: 18px; color: #b9beb0; font-size: 18px; line-height: 1.55; max-width: 48ch; }
-  .asks { display: flex; flex-wrap: wrap; gap: 8px; }
-  .ask {
-    font: 600 15px var(--body);
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--line-2);
-    border-radius: 999px;
-    min-height: 44px;
-    padding: 0 18px;
-    cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  }
-  .ask:hover { border-color: var(--lime); }
-  .ask[aria-pressed='true'] { background: var(--lime); border-color: var(--lime); color: var(--ink); }
-  .answer {
-    margin-top: 24px;
-    min-height: 5.6em;
-    font-size: clamp(20px, 2.2vw, 25px);
-    line-height: 1.4;
-    font-weight: 500;
-    text-wrap: pretty;
-  }
-  .answer :global(b) { color: var(--lime); font-weight: 700; }
   .answer-note { margin-top: 14px; font-size: 13.5px; color: var(--text-2); }
-
-  /* Rings */
-  @property --p {
-    syntax: '<number>';
-    inherits: false;
-    initial-value: 0;
-  }
-  .rings { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 24px 36px; }
-  .ring-item { text-align: center; }
-  .ring-item:first-child { grid-row: span 2; }
-  .ring-item:first-child .ring { width: clamp(190px, 25vw, 310px); height: clamp(190px, 25vw, 310px); box-shadow: 0 0 110px -20px rgba(181, 242, 61, 0.45); }
-  .ring-item:first-child .ring::before { inset: clamp(14px, 1.8vw, 22px); }
-  .ring-item:first-child .ring b { font-size: clamp(58px, 7.6vw, 96px); letter-spacing: -0.05em; }
-  .ring-item:first-child span { font-size: 16px; color: var(--text); }
-  .ring {
-    --p: 0;
-    --c: var(--lime);
-    width: clamp(88px, 11vw, 120px);
-    height: clamp(88px, 11vw, 120px);
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    position: relative;
-    background: conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255, 255, 255, 0.08) 0);
-    transition: --p 1.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .ring::before {
-    content: '';
-    position: absolute;
-    inset: 9px;
-    border-radius: 50%;
-    background: var(--bg);
-  }
-  .ring b {
-    position: relative;
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: clamp(22px, 2.8vw, 30px);
-    font-variant-numeric: tabular-nums;
-  }
-  /* Unit sits smaller than the figure, the way the app renders it. */
-  .ring b i {
-    font-style: normal;
-    font-size: 0.52em;
-    font-weight: 800;
-    margin-left: 1px;
-  }
-  .ring-item span {
-    display: block;
-    margin-top: 10px;
-    font-size: 13px;
-    color: var(--text-2);
-    font-weight: 600;
-  }
 
   /* Ranks */
   .ranks-head { position: relative; z-index: 1; max-width: 560px; }
@@ -691,9 +602,12 @@ const schema = [
     margin: clamp(32px, 4vw, 48px) 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
+  /* What's in the box first and widest; what's coming sits under it. */
+  .road-col.is-now { grid-column: 1 / -1; }
+  .road-col.is-now ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 26px; }
   .road-col {
     background: var(--bg-2);
     border: 1px solid var(--line);
@@ -705,17 +619,15 @@ const schema = [
     background: linear-gradient(180deg, rgba(181, 242, 61, 0.06), var(--bg-2) 40%);
   }
   .road-stage {
-    font-size: 11px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--text-3);
   }
   .is-now .road-stage { color: var(--lime); }
   .road-col h3 { font-weight: 900; font-size: 22px; margin: 10px 0 4px; }
   .road-note { font-size: 14px; color: var(--text-3); }
   .road-col ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; }
-  .road-col ul li { display: grid; gap: 3px; padding-left: 16px; position: relative; }
+  .road-col ul li { display: grid; align-content: start; gap: 3px; padding-left: 16px; position: relative; }
   .road-col ul li::before {
     content: '';
     position: absolute;
@@ -728,7 +640,7 @@ const schema = [
   }
   .is-now ul li::before { background: var(--lime); }
   .road-col ul b { font-size: 15.5px; font-weight: 700; }
-  .road-col ul span { font-size: 14px; color: var(--text-2); line-height: 1.5; }
+  .road-col ul span { font-size: 15px; color: var(--text-2); line-height: 1.5; }
   .guides-all a { color: var(--text-2); text-decoration: none; font-weight: 600; }
   .guides-all a:hover { color: var(--lime); }
 
@@ -764,6 +676,8 @@ const schema = [
 
   @media (max-width: 860px) {
     .sec-grid { grid-template-columns: minmax(0, 1fr); }
+    .road { grid-template-columns: minmax(0, 1fr); }
+    .road-col.is-now ul { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px 24px; }
     .gems { grid-template-columns: repeat(3, 1fr); gap: 22px 14px; align-items: center; }
     .gems .gem:nth-child(n) { margin-bottom: 0; }
     .gem.prismatic { grid-column: 1 / -1; order: -1; }
@@ -773,8 +687,9 @@ const schema = [
        first screen. */
     .hero { min-height: 0; padding: 0 0 48px; align-items: start; }
     .hero::before { background: linear-gradient(transparent 43%, rgba(6, 7, 5, 0.8) 52%, #060705 62%); }
-    .stage { --w: min(70vw, 34svh); right: auto; left: calc(50% - var(--w) / 2); top: -22px; }
-    .hero-inner { padding-top: calc(min(70vw, 34svh) * 1.42 - 8px); }
+    .stage { --w: min(84vw, 42svh); right: auto; left: calc(50% - var(--w) / 2); top: -22px; }
+    .hero-inner { padding-top: calc(min(84vw, 42svh) * 1.07 - 14px); }
+    .hero :global(.hero-f) { left: 50%; top: auto; bottom: 14px; height: 390px; translate: -50% 0; opacity: 0.5; -webkit-mask-image: linear-gradient(#000 26%, rgba(0, 0, 0, 0.3) 44%); mask-image: linear-gradient(#000 26%, rgba(0, 0, 0, 0.3) 44%); }
     .range { width: 1500px; margin-left: -750px; top: calc(var(--w) * -0.02); }
     h1 { font-size: clamp(28px, 9.9vw, 84px); }
     .hero-sub { margin-top: 18px; }
@@ -790,66 +705,11 @@ const schema = [
     .gem.prismatic img { animation: none; }
     .gems.rv .gem { opacity: 1; transform: none; }
     .gem:hover img { transform: none; }
-    .ring { transition: none; }
   }
 </style>
 
 <script>
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const heat = (n: number) => window.dispatchEvent(new CustomEvent('ember:heat', { detail: n }));
-
-  // Ask Ember: the flame stokes, then the answer comes out word by word.
-  const answers = [
-    "Recovery's at <b>72%</b>, you're primed. Push day: your bench is 2.5kg off a PR, so we're opening heavy. 4×6 at 80kg, then chase it.",
-    'Solid volume, but you hit <b>RPE 10</b> on set 2 of incline. Drop 5% on set 3 and save your triceps for dips.',
-    'Your 7-day strain averaged <b>14.8</b> and your sleep dropped. Take two light days at 60%, then come back primed on Monday.',
-  ];
-  const answerEl = document.getElementById('ember-answer')!;
-  const asks = [...document.querySelectorAll<HTMLButtonElement>('.ask')];
-  let speaking = 0;
-  asks.forEach((btn) =>
-    btn.addEventListener('click', () => {
-      asks.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      const html = answers[Number(btn.dataset.prompt)];
-      clearInterval(speaking);
-      if (reduceMotion) {
-        answerEl.innerHTML = html;
-        return;
-      }
-      heat(0.9);
-      // Every word is in the DOM from the start, so nothing reflows and screen
-      // readers get one complete sentence.
-      const words = html.split(' ');
-      answerEl.innerHTML = words.map((w) => `<span style="opacity:0">${w}</span>`).join(' ');
-      const spans = answerEl.children;
-      let i = -5;
-      speaking = window.setInterval(() => {
-        if (i >= 0) (spans[i] as HTMLElement).style.opacity = '1';
-        if (i % 4 === 0) heat(0.5);
-        if (++i >= spans.length) clearInterval(speaking);
-      }, 55);
-    })
-  );
-
-  // Rings sweep to value when revealed.
-  const ringIo = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const p = en.target.getAttribute('data-p')!;
-        requestAnimationFrame(() => {
-          (en.target as HTMLElement).style.setProperty('--p', p);
-        });
-        ringIo.unobserve(en.target);
-      });
-    },
-    { threshold: 0.4 }
-  );
-  document.querySelectorAll<HTMLElement>('.ring[data-p]').forEach((el) => {
-    if (reduceMotion) el.style.setProperty('--p', el.getAttribute('data-p')!);
-    else ringIo.observe(el);
-  });
 
   /**
    * Sparks coming off the hero flame. They rise, curl and burn out, and the

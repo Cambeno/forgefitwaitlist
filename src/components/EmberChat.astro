@@ -1,0 +1,436 @@
+---
+/**
+ * A working demo of Ember. Scripted, no AI calls: see data/emberDemo.ts.
+ * It plays the first exchange by itself when it scrolls into view, then hands
+ * over. Without JavaScript the first exchange is simply there to read.
+ */
+import { TURNS } from '../data/emberDemo';
+const first = TURNS.upper;
+---
+
+<div class="ec" data-ember-chat>
+  <div class="ec-head">
+    <img src="/ember/ember-avatar.webp" alt="" width="36" height="36" />
+    <div>
+      <b>Ember</b>
+      <span data-status>Ready</span>
+    </div>
+    <button type="button" class="ec-reset" data-reset hidden>Start over</button>
+  </div>
+  <div class="ec-log" data-log tabindex="0" role="region" aria-label="Example conversation with Ember">
+    <p class="ec-user">{first.ask}</p>
+    <p class="ec-ai">{first.reply.replaceAll('**', '')}</p>
+  </div>
+  <div class="ec-foot">
+    <div class="ec-compose" data-compose aria-hidden="true"><span data-typed></span></div>
+    <div class="ec-asks" data-asks role="group" aria-label="Things to ask Ember"></div>
+  </div>
+  <p class="ec-sr" aria-live="polite" data-sr></p>
+</div>
+
+<script>
+  import { TURNS, STARTERS, PLAN_DAYS, type Turn, type Workout } from '../data/emberDemo';
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.querySelector<HTMLElement>('[data-ember-chat]')!;
+  const $ = (k: string) => root.querySelector<HTMLElement>(`[data-${k}]`)!;
+  const log = $('log'), asks = $('asks'), compose = $('compose'), typed = $('typed');
+  const status = $('status'), sr = $('sr'), reset = $('reset') as HTMLButtonElement;
+
+  const heat = (n: number) => dispatchEvent(new CustomEvent('ember:heat', { detail: n }));
+  const el = (tag: string, cls = '', txt = '') => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt) n.textContent = txt;
+    return n;
+  };
+  const button = (cls: string, txt: string, fn: () => void) => {
+    const b = el('button', cls, txt) as HTMLButtonElement;
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  };
+
+  // Each conversation gets an id. Starting over bumps it, which ends any typing
+  // still in flight the next time it wakes up.
+  let run = 0;
+  let hurry = false;
+  let timer = 0;
+  let used = new Set<string>();
+  class Stopped extends Error {}
+  const wait = async (ms: number, id: number) => {
+    if (!still && !hurry) await new Promise((r) => setTimeout(r, ms));
+    if (id !== run) throw new Stopped();
+  };
+  const down = () => { log.scrollTop = log.scrollHeight; };
+  const add = <T extends HTMLElement>(n: T) => { log.append(n); down(); return n; };
+
+  /** Types `**marked**` text into a node, a couple of letters at a time. */
+  async function type(into: HTMLElement, text: string, id: number) {
+    const parts = text.split('**');
+    for (let i = 0; i < parts.length; i++) {
+      const node = i % 2 ? into.appendChild(el('b')) : into.appendChild(document.createTextNode(''));
+      for (let c = 0; c < parts[i].length; c += 2) {
+        node.textContent += parts[i].slice(c, c + 2);
+        if (c % 24 === 0) heat(0.45);
+        down();
+        const end = /[.,?]$/.test(node.textContent!.trimEnd());
+        await wait(end ? 120 : 26, id);
+      }
+    }
+  }
+
+  async function say(text: string, id: number) {
+    status.textContent = 'Thinking';
+    heat(0.8);
+    const p = el('p', 'ec-ai');
+    p.setAttribute('aria-hidden', 'true');
+    const dots = el('span', 'ec-dots');
+    dots.append(el('i'), el('i'), el('i'));
+    p.append(dots);
+    add(p);
+    await wait(850, id);
+    dots.remove();
+    status.textContent = 'Typing';
+    sr.textContent = 'Ember: ' + text.replaceAll('**', '');
+    await type(p, text, id);
+    p.removeAttribute('aria-hidden');
+  }
+
+  async function workoutCard(w: Workout, id: number) {
+    status.textContent = 'Building your workout';
+    const card = el('div', 'ec-card');
+    const total = w.exercises.reduce((s, e) => s + e.sets, 0);
+    card.append(el('h3', '', w.name), el('p', 'ec-sub', `${w.exercises.length} exercises · ${total} sets total`));
+    const list = el('ul');
+    card.append(list);
+    add(card);
+    let group: number | undefined;
+    for (const x of w.exercises) {
+      await wait(230, id);
+      if (x.superset && x.superset !== group) list.append(el('li', 'ec-super', 'Superset'));
+      group = x.superset;
+      const li = el('li', x.superset ? 'in' : '');
+      li.append(el('span', '', x.name), el('em', '', `${x.sets} × ${x.reps}${x.kg ? ` · ${x.kg}kg` : ''}`));
+      list.append(li);
+      heat(0.55);
+      down();
+    }
+    await wait(260, id);
+    const go = button('ec-cta', 'Start workout', () => {
+      if (go.disabled || busy) return;
+      go.disabled = true;
+      go.textContent = 'Workout started';
+      startLogger(w);
+    });
+    card.append(go);
+    down();
+  }
+
+  /** Start hands over to the logger, like the app. First exercise only. */
+  function startLogger(w: Workout) {
+    clearInterval(timer);
+    const id = run;
+    const x = w.exercises[0];
+    const card = el('div', 'ec-card ec-live');
+    const rest = el('p', 'ec-rest', 'Tap a set when you finish it');
+    card.append(el('h3', '', x.name), el('p', 'ec-sub', `Exercise 1 of ${w.exercises.length}`));
+    let done = 0;
+    for (let i = 1; i <= x.sets; i++) {
+      const row = button('ec-set', '', () => {
+        if (id !== run || row.getAttribute('aria-pressed') === 'true') return;
+        row.setAttribute('aria-pressed', 'true');
+        heat(0.8);
+        clearInterval(timer);
+        if (++done === x.sets) {
+          rest.textContent = 'All sets done';
+          turnText(`${x.sets} from ${x.sets}. ${x.kg ? `Next time, **${x.kg + 2.5}kg**.` : 'Next time, one more rep.'}`);
+          return;
+        }
+        let s = 120;
+        const show = () => { rest.textContent = `Rest ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+        show();
+        timer = window.setInterval(() => { if (--s < 0) clearInterval(timer); else show(); }, 1000);
+      });
+      row.setAttribute('aria-pressed', 'false');
+      row.setAttribute('aria-label', `Set ${i}: ${x.kg ? x.kg + 'kg, ' : ''}${x.reps} reps`);
+      row.append(el('span', 'n', String(i)), el('span', '', x.kg ? `${x.kg}kg` : 'Bodyweight'), el('span', '', `${x.reps} reps`), el('span', 'tick', '✓'));
+      card.append(row);
+    }
+    card.append(rest);
+    add(card);
+    heat(1);
+  }
+
+  function planCard(days: string, weeks: string) {
+    const card = el('div', 'ec-card');
+    card.append(el('h3', '', `${weeks.replace(' weeks', '-Week')} Strength Builder`), el('p', 'ec-sub', `${days} days/week · ${weeks} · now active`));
+    const chips = el('div', 'ec-days');
+    PLAN_DAYS[days].forEach((d) => chips.append(el('span', '', d)));
+    card.append(chips);
+    add(card);
+    heat(0.9);
+  }
+
+  function questionCard(t: Turn, id: number) {
+    const q = t.question!;
+    const card = el('div', 'ec-card ec-q');
+    card.append(el('h3', '', q.prompt));
+    const picks: string[] = [];
+    const go = button('ec-cta', 'Pick to continue', () => {
+      if (id !== run || busy) return;
+      card.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      go.remove();
+      perform(async (rid) => {
+        await userSays(`${picks[0]} days, ${picks[1]}`, rid);
+        await say(TURNS[q.next].reply, rid);
+        planCard(picks[0], picks[1]);
+        return TURNS[q.next].then;
+      });
+    });
+    go.disabled = true;
+    q.questions.forEach((it, qi) => {
+      const g = el('div', 'ec-opts');
+      g.setAttribute('role', 'group');
+      g.setAttribute('aria-label', it.label);
+      card.append(el('p', 'ec-sub', it.label), g);
+      it.options.forEach((o) => {
+        const b = button('ec-opt', o, () => {
+          picks[qi] = o;
+          g.querySelectorAll('button').forEach((n) => n.setAttribute('aria-pressed', String(n === b)));
+          if (picks[0] && picks[1]) { go.disabled = false; go.textContent = 'Build it'; }
+        });
+        b.setAttribute('aria-pressed', 'false');
+        g.append(b);
+      });
+    });
+    card.append(go);
+    add(card);
+  }
+
+  /** The question is typed into the message box, then sent. */
+  async function userSays(text: string, id: number) {
+    asks.hidden = true;
+    compose.hidden = false;
+    typed.textContent = '';
+    for (const ch of text) {
+      typed.textContent += ch;
+      await wait(24, id);
+    }
+    await wait(220, id);
+    compose.hidden = true;
+    typed.textContent = '';
+    add(el('p', 'ec-user', text));
+    await wait(260, id);
+  }
+
+  let busy = false;
+  async function perform(job: (id: number) => Promise<string[]>) {
+    if (busy) return;
+    busy = true;
+    hurry = false;
+    const id = run;
+    try {
+      offer(await job(id));
+    } catch (e) {
+      if (!(e instanceof Stopped)) throw e;
+    } finally {
+      if (id === run) {
+        busy = false;
+        status.textContent = 'Ready';
+        reset.hidden = false;
+      }
+    }
+  }
+  const turn = (key: string) =>
+    perform(async (id) => {
+      const t = TURNS[key];
+      used.add(key);
+      await userSays(t.ask, id);
+      await say(t.reply, id);
+      if (t.workout) await workoutCard(t.workout, id);
+      if (t.question) questionCard(t, id);
+      return t.then;
+    });
+  const turnText = (text: string) =>
+    perform(async (id) => {
+      asks.hidden = true;
+      await say(text, id);
+      return ['plan', 'critique', 'deload'];
+    });
+
+  /** Offers replies, skipping ones already asked, topped up with fresh starters. */
+  function offer(keys: string[]) {
+    compose.hidden = true;
+    asks.replaceChildren();
+    asks.hidden = !keys.length;
+    const list = [...new Set([...keys, ...STARTERS])].filter((k) => !used.has(k)).slice(0, 3);
+    if (keys.length && !list.length) { used = new Set(); list.push(...STARTERS.slice(0, 3)); }
+    if (keys.length) list.forEach((k) => asks.append(button('ec-ask', TURNS[k].ask, () => turn(k))));
+    requestAnimationFrame(down);
+  }
+
+  function clear() {
+    run++;
+    busy = false;
+    clearInterval(timer);
+    used = new Set();
+    log.replaceChildren();
+    sr.textContent = '';
+    status.textContent = 'Ready';
+    reset.hidden = true;
+  }
+  reset.addEventListener('click', () => {
+    clear();
+    add(el('p', 'ec-ai', 'What are we training?'));
+    offer(STARTERS);
+    asks.querySelector('button')?.focus({ preventScroll: true });
+  });
+  // Impatient? Tap the conversation and the rest lands at once.
+  log.addEventListener('click', (e) => { if (busy && !(e.target as HTMLElement).closest('button')) hurry = true; });
+
+  clear();
+  compose.hidden = true;
+  const io = new IntersectionObserver(([en]) => {
+    if (!en.isIntersecting) return;
+    io.disconnect();
+    turn('upper');
+  }, { threshold: 0.45 });
+  io.observe(root);
+</script>
+
+<style is:global>
+  .ec {
+    display: flex;
+    flex-direction: column;
+    height: 680px;
+    background: #0d0f0a;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 26px;
+    overflow: hidden;
+  }
+  .ec [hidden] { display: none !important; }
+  .ec button { font-family: var(--body); cursor: pointer; }
+  .ec-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .ec-head b { display: block; font: 800 16px/1.2 var(--display); }
+  .ec-head span { font-size: 13.5px; color: #a9ae9f; }
+  .ec-reset {
+    margin-left: auto;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #c4c9ba;
+    background: none;
+    border: 0;
+  }
+  .ec-reset:hover { color: var(--lime); }
+  .ec-log { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 18px 8px; scrollbar-width: thin; scrollbar-color: #33382a transparent; }
+  .ec-user {
+    width: fit-content;
+    max-width: 85%;
+    margin: 18px 0 0 auto;
+    padding: 10px 16px;
+    font-size: 16.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--lime);
+    border-radius: 20px 20px 6px 20px;
+    animation: ec-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ec-user:first-child { margin-top: 0; }
+  /* Ember's replies read as answers, not bubbles, the same as in the app. */
+  .ec-ai { margin-top: 16px; font-size: 18px; line-height: 1.5; min-height: 27px; }
+  .ec-ai b { color: var(--lime); font-weight: 700; }
+  .ec-dots { display: inline-flex; gap: 5px; }
+  .ec-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); animation: ec-dot 1s infinite; }
+  .ec-dots i:nth-child(2) { animation-delay: 0.14s; }
+  .ec-dots i:nth-child(3) { animation-delay: 0.28s; }
+  .ec-card {
+    margin-top: 14px;
+    padding: 18px;
+    background: #171a12;
+    border: 1px solid rgba(181, 242, 61, 0.22);
+    border-radius: 18px;
+    animation: ec-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ec-card h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .ec-sub { margin-top: 3px; font-size: 14.5px; color: #a9ae9f; }
+  .ec-card ul { list-style: none; margin-top: 12px; }
+  .ec-card li { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; font-size: 16px; font-weight: 500; animation: ec-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .ec-card li em { flex: none; font-style: normal; color: #b9beb0; font-variant-numeric: tabular-nums; }
+  .ec-card li.in { padding-left: 14px; }
+  .ec-card li.ec-super { padding: 10px 0 0 14px; font-size: 13.5px; font-weight: 600; color: #a9ae9f; }
+  .ec .ec-cta {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 14px;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--lime);
+    border: 0;
+    border-radius: 13px;
+    transition: background 0.15s ease;
+  }
+  .ec .ec-cta:hover { background: #c9ff5c; }
+  .ec .ec-cta:disabled { color: #a9ae9f; background: rgba(255, 255, 255, 0.07); cursor: default; }
+  .ec-set {
+    display: grid;
+    grid-template-columns: 28px 1fr 1fr 30px;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 8px;
+    padding: 0 12px;
+    font-size: 16.5px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+    border: 0;
+    border-radius: 12px;
+    transition: background 0.2s ease;
+  }
+  .ec-set:hover { background: rgba(255, 255, 255, 0.09); }
+  .ec-set .n { color: #a9ae9f; }
+  .ec-set .tick { width: 28px; height: 28px; line-height: 24px; text-align: center; color: transparent; border: 2px solid rgba(255, 255, 255, 0.26); border-radius: 9px; }
+  .ec-set[aria-pressed='true'] { background: rgba(181, 242, 61, 0.15); }
+  .ec-set[aria-pressed='true'] .tick { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+  .ec-rest { margin-top: 12px; font-size: 15.5px; font-weight: 600; color: var(--lime); font-variant-numeric: tabular-nums; }
+  .ec-q .ec-sub { margin-top: 14px; }
+  .ec-opts, .ec-days { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .ec-opt { min-height: 44px; min-width: 52px; padding: 0 15px; font-size: 15.5px; font-weight: 600; color: var(--text); background: rgba(255, 255, 255, 0.07); border: 0; border-radius: 999px; }
+  .ec-opt[aria-pressed='true'] { color: var(--ink); background: var(--lime); }
+  .ec-days { margin-top: 14px; }
+  .ec-days span { padding: 6px 11px; font-size: 14.5px; font-weight: 600; background: rgba(255, 255, 255, 0.07); border-radius: 9px; }
+  .ec-foot { padding: 12px 14px 14px; min-height: 72px; }
+  .ec-compose { display: flex; align-items: center; min-height: 46px; padding: 0 16px; font-size: 16.5px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(181, 242, 61, 0.5); border-radius: 23px; }
+  .ec-compose span::after { content: ''; display: inline-block; width: 2px; height: 19px; margin-left: 2px; vertical-align: -4px; background: var(--lime); animation: ec-caret 0.9s steps(1) infinite; }
+  .ec-asks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ec-ask {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    animation: ec-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .ec-ask:hover { border-color: var(--lime); background: rgba(181, 242, 61, 0.1); }
+  .ec-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @keyframes ec-in { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes ec-dot { 0%, 60%, 100% { transform: none; opacity: 0.45; } 30% { transform: translateY(-5px); opacity: 1; } }
+  @keyframes ec-caret { 50% { opacity: 0; } }
+  @media (max-width: 860px) {
+    .ec { height: min(660px, 82svh); }
+  }
+  @media (max-width: 420px) {
+    .ec-card { padding: 15px; }
+    .ec-card li { font-size: 15.5px; }
+    .ec-ask { padding: 0 13px; font-size: 15px; }
+  }
+</style>

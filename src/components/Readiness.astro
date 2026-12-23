@@ -1,0 +1,182 @@
+---
+/**
+ * The app's Home: one readiness dial over the mountains, sleep, strain and
+ * energy under it, and body battery below. Pick how you slept and it re-reads,
+ * using the app's own rules: 67 / 34 cut-offs, target = 4 + recovery x 12
+ * (trimmed for short sleep), battery = recovery minus strain / 20 x 70.
+ * Wording is the app's, from coachInsights.ts and bodyBattery.ts.
+ */
+const nights = [
+  { key: 'high', pick: 'Great', score: 84, label: 'High', head: 'Primed to push', read: 'Recovery is 84%. Your body can take a heavier session. Aim for about 14 strain.', sleep: '7h 50m', pct: 98, strain: '1.4', level: 79, spent: 5, tank: 'high', advice: 'Plenty in the tank. A hard session is well within range.' },
+  { key: 'moderate', pick: 'Okay', score: 55, label: 'Moderate', head: 'Train, but controlled', read: 'Recovery is 55%. Get solid work in without redlining. Aim for about 10 strain.', sleep: '6h 20m', pct: 79, strain: '3.2', level: 44, spent: 11, tank: 'mid', advice: 'Enough for solid work. Leave a rep in reserve rather than emptying it.' },
+  { key: 'low', pick: 'Badly', score: 22, label: 'Low', head: 'Recover today', read: 'Recovery is 22%. Keep it light or rest. Aim for about 6 strain.', sleep: '4h 45m', pct: 59, strain: '1.0', level: 18, spent: 4, tank: 'low', advice: 'Running low. Keep it short and easy, or take the day.' },
+];
+const n = nights[0];
+const ARC = 'M 28 146 A 82 82 0 1 1 152 146';
+---
+
+<div class="rd" data-readiness data-stage="high" data-tank="high" data-nights={JSON.stringify(nights)}>
+  <div class="rd-pick" role="group" aria-label="How did you sleep?">
+    <span>How did you sleep?</span>
+    {nights.map((x, i) => <button type="button" data-i={i} aria-pressed={String(i === 0)}>{x.pick}</button>)}
+  </div>
+
+  <div class="rd-home" aria-live="polite">
+    <div class="rd-hero">
+      <div class="rd-art" aria-hidden="true">
+        {nights.map((x) => <img src={`/readiness/${x.key}.webp`} data-art={x.key} alt="" width="852" height="130" loading="lazy" />)}
+      </div>
+      <div class="rd-dial">
+        <svg viewBox="0 0 180 170" aria-hidden="true">
+          <path d={ARC} class="track" />
+          <path d={ARC} class="fill" pathLength="100" />
+        </svg>
+        <span>Readiness</span>
+        <b><i data-f="score">{n.score}</i><small>%</small></b>
+        <em data-f="label">{n.label}</em>
+      </div>
+      <div class="rd-read">
+        <p class="who"><img src="/ember/ember-avatar.webp" alt="" width="24" height="24" loading="lazy" />Ember</p>
+        <h3 data-f="head">{n.head}</h3>
+        <p data-f="read">{n.read}</p>
+      </div>
+    </div>
+
+    <dl class="rd-strip">
+      <div><dt>Sleep</dt><dd><b data-f="sleep">{n.sleep}</b><span><i data-f="pct">{n.pct}</i>% of 8h</span></dd></div>
+      <div><dt>Strain</dt><dd><b data-f="strain">{n.strain}</b><span>Low</span></dd></div>
+      <div><dt>Energy</dt><dd><b><i data-f="level">{n.level}</i><small>%</small></b><span class="bars" data-bars="8">{Array.from({ length: 8 }, () => <i></i>)}</span></dd></div>
+    </dl>
+
+    <div class="rd-batt">
+      <p class="top"><b>Body battery</b><span>Woke on <i data-f="score">{n.score}</i>%, spent <i data-f="spent">{n.spent}</i>%</span></p>
+      <div class="cellrow">
+        <div class="cell" data-bars="12" aria-hidden="true">{Array.from({ length: 12 }, () => <i></i>)}</div>
+        <b class="lvl"><i data-f="level">{n.level}</i><small>%</small></b>
+      </div>
+      <p class="adv" data-f="advice">{n.advice}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-readiness]')!;
+  const nights = JSON.parse(root.dataset.nights!) as Record<string, string | number>[];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NUM = ['score', 'level', 'pct', 'spent'];
+  const now: Record<string, number> = {};
+  let raf = 0;
+
+  function show(i: number, from0 = false) {
+    const n = nights[i];
+    root.dataset.stage = String(n.key);
+    root.dataset.tank = String(n.tank);
+    root.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    root.querySelectorAll<HTMLElement>('[data-f]').forEach((e) => {
+      if (!NUM.includes(e.dataset.f!)) e.textContent = String(n[e.dataset.f!]);
+    });
+    const start = Object.fromEntries(NUM.map((k) => [k, from0 ? 0 : now[k] ?? 0]));
+    const t0 = performance.now();
+    cancelAnimationFrame(raf);
+    const step = (t: number) => {
+      const p = still ? 1 : Math.min(1, (t - t0) / 900);
+      const e = 1 - (1 - p) ** 3;
+      NUM.forEach((k) => {
+        now[k] = start[k] + (Number(n[k]) - start[k]) * e;
+        root.querySelectorAll(`[data-f="${k}"]`).forEach((x) => (x.textContent = String(Math.round(now[k]))));
+      });
+      root.style.setProperty('--score', now.score.toFixed(1));
+      // The leading cell part-lights, the same as in the app.
+      root.querySelectorAll<HTMLElement>('[data-bars]').forEach((bar) => {
+        const lit = (now.level / 100) * bar.children.length;
+        [...bar.children].forEach((c, ci) => ((c as HTMLElement).style.opacity = String(0.13 + 0.87 * Math.max(0, Math.min(1, lit - ci)))));
+      });
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    step(t0);
+  }
+  root.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { io.disconnect(); show(i); }));
+  const io = new IntersectionObserver(([en]) => {
+    if (!en.isIntersecting) return;
+    io.disconnect();
+    show(0, true);
+  }, { threshold: 0.35 });
+  io.observe(root);
+</script>
+
+<style>
+  .rd { --c: #b5f43b; --t: #4ade80; --score: 84; }
+  .rd[data-stage='moderate'] { --c: #f4ca42; }
+  .rd[data-stage='low'] { --c: #f45151; }
+  .rd[data-tank='mid'] { --t: #facc15; }
+  .rd[data-tank='low'] { --t: #f87171; }
+  .rd i { font-style: normal; }
+  .rd-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .rd-pick span { margin-right: 6px; font-size: 16px; font-weight: 600; }
+  .rd-pick button {
+    min-height: 44px;
+    padding: 0 18px;
+    font: 600 15.5px var(--body);
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .rd-pick button:hover { border-color: var(--c); }
+  .rd-pick button[aria-pressed='true'] { color: var(--ink); background: var(--c); border-color: var(--c); }
+  .rd-home { background: #0a0b0d; border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 28px; overflow: hidden; }
+  .rd-hero { position: relative; display: grid; grid-template-columns: 46% 1fr; align-items: center; gap: 20px; padding: 26px 24px 58px; background: linear-gradient(#20262b, #0a0b0d 52%); }
+  .rd-art { position: absolute; inset: auto 0 -26px; aspect-ratio: 852 / 130; }
+  .rd-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
+  .rd[data-stage='high'] [data-art='high'], .rd[data-stage='moderate'] [data-art='moderate'], .rd[data-stage='low'] [data-art='low'] { opacity: 0.82; }
+  .rd-dial { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 180 / 170; }
+  .rd-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rd-dial path { fill: none; stroke-width: 12; stroke-linecap: round; }
+  .rd-dial .track { stroke: #292d2e; }
+  .rd-dial .fill { stroke: var(--c); stroke-dasharray: calc(var(--score) * 1px) 200px; transition: stroke 0.4s ease; }
+  .rd-dial > span { margin-top: 6px; font-size: 14px; font-weight: 600; color: #a3a7aa; }
+  .rd-dial > b { font: 900 clamp(48px, 5.4vw, 68px)/1.02 var(--display); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  .rd-dial small { font-size: 0.5em; letter-spacing: 0; }
+  .rd-dial em { margin-top: 6px; padding: 3px 13px; font-style: normal; font-size: 14px; font-weight: 700; color: #0a0b0d; background: var(--c); border-radius: 999px; transition: background 0.4s ease; }
+  .rd-read { position: relative; }
+  .rd-read .who { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--lime); }
+  .rd-read h3 { margin: 6px 0; font-size: 21px; font-weight: 800; }
+  .rd-read p:last-child { font-size: 16px; line-height: 1.42; color: #b4b8ba; min-height: 5.7em; }
+  .rd-strip { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr 1.1fr; padding: 4px 24px 22px; }
+  .rd-strip > div + div { padding-left: 18px; border-left: 1px solid #232628; }
+  .rd-strip dt { font-size: 14.5px; font-weight: 600; color: #a3a7aa; }
+  .rd-strip dd b { display: block; margin: 2px 0; font: 800 26px/1.2 var(--display); letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rd-strip small { font-size: 0.6em; }
+  .rd-strip dd > span { font-size: 14.5px; color: #a3a7aa; }
+  .rd-strip .bars { display: flex; gap: 3px; margin-top: 8px; }
+  .bars i { flex: 1; height: 9px; border-radius: 2px; background: var(--t); }
+  .rd-batt { margin: 0 14px 14px; padding: 18px; background: #141618; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 18px; }
+  .rd-batt .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; font-size: 14.5px; color: #a3a7aa; }
+  .rd-batt .top b { font-size: 16.5px; font-weight: 700; color: var(--text); }
+  .cellrow { display: flex; align-items: center; gap: 22px; margin-top: 12px; }
+  .cell { position: relative; flex: 1; display: flex; gap: 3px; height: 60px; padding: 5px; border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 11px; }
+  .cell::after { content: ''; position: absolute; right: -11px; top: 50%; width: 7px; height: 22px; margin-top: -11px; background: rgba(255, 255, 255, 0.2); border-radius: 0 3px 3px 0; }
+  .cell i { flex: 1; border-radius: 2.5px; background: var(--t); }
+  .cell i, .bars i { transition: background 0.4s ease; }
+  .lvl { min-width: 78px; text-align: right; font: 900 36px/1 var(--display); letter-spacing: -0.04em; color: var(--t); font-variant-numeric: tabular-nums; transition: color 0.4s ease; }
+  .lvl small { font-size: 0.55em; }
+  .adv { margin-top: 12px; font-size: 15.5px; line-height: 1.45; color: #b4b8ba; min-height: 2.9em; }
+  @media (max-width: 480px) {
+    .rd-pick span { width: 100%; }
+    .rd-pick button { flex: 1; }
+    .rd-hero { gap: 14px; padding: 22px 16px 46px; }
+    .rd-dial > span { font-size: 12.5px; }
+    .rd-dial > b { font-size: 42px; }
+    .rd-dial em { font-size: 13px; margin-top: 3px; }
+    .rd-read h3 { font-size: 18px; }
+    .rd-read p:last-child { font-size: 15px; min-height: 7.1em; }
+    .rd-strip { padding: 4px 16px 18px; }
+    .rd-strip > div + div { padding-left: 12px; }
+    .rd-strip dd b { font-size: 21px; }
+    .cellrow { gap: 16px; }
+    .cell { height: 52px; }
+    .lvl { min-width: 66px; font-size: 30px; }
+  }
+</style>
