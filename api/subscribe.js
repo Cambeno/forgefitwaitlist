@@ -1,6 +1,7 @@
 import { Resend } from 'resend';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
+import { confirmationEmail } from './_pages.js';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 // The Resend audience is populated at confirmation time (api/confirm.js), not
@@ -230,8 +231,7 @@ export default async function handler(req, res) {
   const { error: emailError } = await resend.emails.send({
     from: 'ForgeFit <noreply@forgefit.fitness>',
     to: [normalEmail],
-    subject: `Confirm your ForgeFit waitlist spot (#${position})`,
-    html: confirmationEmailHtml({ position, confirmUrl, unsubUrl, appUrl: APP_URL }),
+    ...confirmationEmail({ position, confirmUrl, unsubUrl, appUrl: APP_URL }),
   });
 
   if (emailError) {
@@ -275,134 +275,4 @@ export default async function handler(req, res) {
   // meant that would never have surfaced.
 
   return res.status(200).json({ success: true, position });
-}
-
-// ── Confirmation email template (double opt-in) ──────────────────────────
-
-function confirmationEmailHtml({ position, confirmUrl, unsubUrl, appUrl }) {
-  const previewText = `Confirm your ForgeFit waitlist spot — you're #${position}. One click to lock it in.`;
-
-  return `<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="supported-color-schemes" content="light dark" />
-    <title>Confirm your spot — ForgeFit</title>
-    <style>
-      :root { color-scheme: light dark; supported-color-schemes: light dark; }
-      body, table, td, div, p, h1, span { box-sizing: border-box; }
-      body { margin: 0 !important; padding: 0 !important; background-color: #080809 !important; }
-      .ff-canvas { background-color: #080809 !important; }
-      .ff-card { background-color: #0F0F14 !important; }
-      .ff-lime { color: #C8F542 !important; }
-      .ff-white { color: #FFFFFF !important; }
-      .ff-mute { color: #9A9AA3 !important; }
-      u + .body .ff-canvas, [data-ogsc] .ff-canvas, [data-ogsb] .ff-canvas { background-color: #080809 !important; }
-      [data-ogsc] .ff-card, [data-ogsb] .ff-card { background-color: #0F0F14 !important; }
-      [data-ogsc] .ff-lime { color: #C8F542 !important; }
-      [data-ogsc] .ff-white { color: #FFFFFF !important; }
-      @media (prefers-color-scheme: dark) {
-        body, .ff-canvas { background-color: #080809 !important; }
-        .ff-card { background-color: #0F0F14 !important; }
-      }
-      @media (prefers-color-scheme: light) {
-        body, .ff-canvas { background-color: #080809 !important; }
-        .ff-card { background-color: #0F0F14 !important; }
-      }
-    </style>
-  </head>
-  <body class="body" bgcolor="#080809" style="margin:0;padding:0;background-color:#080809;color:#FFFFFF;-webkit-font-smoothing:antialiased;width:100%;">
-    <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#080809;">${previewText}</div>
-
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="ff-canvas" bgcolor="#080809" style="background-color:#080809;width:100%;">
-      <tr>
-        <td class="ff-canvas" bgcolor="#080809" align="center" style="background-color:#080809;padding:48px 16px;">
-          <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;">
-
-            <!-- Logo -->
-            <tr>
-              <td align="center" style="padding-bottom:8px;">
-                <img src="https://forgefitwaitlist.vercel.app/forge-logo.png" alt="ForgeFit" width="56" height="56" style="display:block;border:0;" />
-              </td>
-            </tr>
-            <tr>
-              <td align="center" style="padding-bottom:32px;">
-                <p style="margin:0;font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;color:#5A5A63;text-transform:uppercase;">FORGE<span style="color:#C8F542;">FIT</span></p>
-              </td>
-            </tr>
-
-            <!-- Card -->
-            <tr>
-              <td class="ff-card" bgcolor="#0F0F14" style="background-color:#0F0F14;border-top:3px solid #C8F542;border-radius:0 0 20px 20px;padding:48px 40px 40px;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-
-                  <tr>
-                    <td align="center" style="padding-bottom:8px;">
-                      <p style="margin:0;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#C8F542;">&#9658; Confirm your spot</p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td align="center" style="padding-bottom:8px;">
-                      <p style="margin:0;font-family:'Barlow',sans-serif;font-size:80px;font-weight:900;letter-spacing:-4px;color:#C8F542;line-height:1;">#${position}</p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td align="center" style="padding-bottom:32px;">
-                      <p style="margin:0;font-family:sans-serif;font-size:16px;color:#9A9AA3;line-height:1.5;">Click the button below to confirm your spot on the ForgeFit waitlist. This link expires in 24 hours.</p>
-                    </td>
-                  </tr>
-
-                  <!-- CTA Button -->
-                  <tr>
-                    <td align="center" style="padding-bottom:32px;">
-                      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                        <tr>
-                          <td bgcolor="#C8F542" style="background-color:#C8F542;border-radius:12px;">
-                            <a href="${confirmUrl}" style="display:inline-block;padding:18px 40px;font-family:'Barlow',sans-serif;font-size:16px;font-weight:800;letter-spacing:0.5px;color:#080809;text-decoration:none;text-transform:uppercase;">Confirm my spot &rarr;</a>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <td style="padding-bottom:16px;">
-                      <p style="margin:0;font-family:sans-serif;font-size:14px;color:#5A5A63;line-height:1.5;">If the button doesn't work, copy and paste this link:<br/><a href="${confirmUrl}" style="color:#C8F542;word-break:break-all;font-size:12px;">${confirmUrl}</a></p>
-                    </td>
-                  </tr>
-
-                </table>
-              </td>
-            </tr>
-
-            <!-- Footer -->
-            <tr>
-              <td style="padding:32px 40px 24px;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #22222A;">
-                  <tr>
-                    <td style="padding-top:24px;">
-                      <p style="margin:0 0 8px;font-family:sans-serif;font-size:12px;color:#5A5A63;line-height:1.5;">
-                        You received this because you signed up at <a href="${appUrl}" style="color:#C8F542;text-decoration:none;">forgefit.fitness</a>. If you didn't sign up, ignore this email.
-                      </p>
-                      <p style="margin:0 0 8px;font-family:sans-serif;font-size:12px;color:#5A5A63;">
-                        <a href="${unsubUrl}" style="color:#9A9AA3;text-decoration:underline;">Unsubscribe</a>
-                      </p>
-                      <p style="margin:0;font-family:sans-serif;font-size:12px;color:#5A5A63;">
-                        &copy; 2026 ForgeFit &middot; Campbell Blair &middot; Australia
-                      </p>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-
-          </table>
-        </td>
-      </tr>
-    </table>
-  </body>
-</html>`;
 }

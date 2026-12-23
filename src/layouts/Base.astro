@@ -13,7 +13,7 @@ import Footer from '../components/Footer.astro';
 export interface Props {
   title: string;
   description: string;
-  /** Absolute or root-relative OG image. Defaults to the brand mark. */
+  /** Absolute or root-relative OG image. Defaults to the Ember card. */
   image?: string;
   /** Emitted as <script type="application/ld+json"> when provided. */
   schema?: Record<string, unknown> | Record<string, unknown>[];
@@ -24,7 +24,7 @@ export interface Props {
 const {
   title,
   description,
-  image = '/forge-logo.png',
+  image = '/og.jpg',
   schema,
   noindex = false,
 } = Astro.props;
@@ -68,7 +68,13 @@ const schemaList = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <link rel="icon" type="image/png" href="/forge-logo.png" />
+    <!-- Dark-square icon (from the app icon). The transparent logo vanished on
+         Google's white favicon circle. Google wants a multiple of 48px. -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="ForgeFit Blog" href="/rss.xml" />
 
     {

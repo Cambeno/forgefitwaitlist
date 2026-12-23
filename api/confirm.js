@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
+import { resultPage } from './_pages.js';
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -44,7 +45,7 @@ export default async function handler(req, res) {
     .maybeSingle();
 
   if (error || !entry) {
-    return res.status(404).send(errorPage('This confirmation link is invalid or has already been used.'));
+    return res.status(404).send(errorPage("It may have been used already. If you've confirmed before, you're still on the list."));
   }
 
   if (entry.status === 'confirmed') {
@@ -86,86 +87,17 @@ export default async function handler(req, res) {
 }
 
 function successPage(position, alreadyConfirmed) {
-  const heading = alreadyConfirmed ? 'Already confirmed' : 'You\'re in!';
-  const message = alreadyConfirmed
-    ? 'Your spot was already confirmed. We\'ll email you when TestFlight access opens.'
-    : 'Your waitlist spot is locked in. We\'ll email you the moment your TestFlight invite is ready.';
-
-  return pageShell(`
-    <div class="icon">&#10003;</div>
-    <h1>${heading}</h1>
-    ${position ? `<p class="position">#${position}</p>` : ''}
-    <p class="msg">${message}</p>
-    <a href="${APP_URL}" class="cta">Back to ForgeFit &rarr;</a>
-  `);
+  return resultPage({
+    title: "You're in | ForgeFit",
+    heading: alreadyConfirmed ? "You're already in." : "You're in.",
+    number: position,
+    message: "Your spot is locked in. We'll email you the moment your TestFlight invite is ready.",
+    ember: true,
+    share: true,
+    appUrl: APP_URL,
+  });
 }
 
 function errorPage(message) {
-  return pageShell(`
-    <div class="icon err">!</div>
-    <h1>Oops</h1>
-    <p class="msg">${message}</p>
-    <a href="${APP_URL}" class="cta">Back to ForgeFit &rarr;</a>
-  `);
-}
-
-function pageShell(content) {
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#080809" />
-  <title>ForgeFit — Waitlist Confirmation</title>
-  <link rel="icon" type="image/png" href="/forge-logo.png" />
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      background: #080809; color: #fff;
-      min-height: 100vh;
-      display: flex; align-items: center; justify-content: center;
-      padding: 24px;
-    }
-    .card {
-      max-width: 480px; width: 100%;
-      background: #0F0F14; border: 1px solid #22222A;
-      border-radius: 24px; padding: 48px 40px;
-      text-align: center;
-    }
-    .icon {
-      width: 64px; height: 64px; border-radius: 50%;
-      background: rgba(200, 245, 66, 0.15); color: #C8F542;
-      font-size: 28px; font-weight: 900;
-      display: inline-flex; align-items: center; justify-content: center;
-      margin-bottom: 24px;
-    }
-    .icon.err { background: rgba(255, 59, 48, 0.15); color: #FF3B30; }
-    h1 {
-      font-size: 28px; font-weight: 900; letter-spacing: -0.02em;
-      margin-bottom: 12px;
-    }
-    .position {
-      font-size: 64px; font-weight: 900; color: #C8F542;
-      letter-spacing: -3px; line-height: 1; margin-bottom: 16px;
-    }
-    .msg { font-size: 16px; color: #9A9AA3; line-height: 1.5; margin-bottom: 32px; }
-    .cta {
-      display: inline-block; padding: 14px 32px;
-      background: #C8F542; color: #080809;
-      font-weight: 800; font-size: 14px; letter-spacing: 0.5px;
-      text-transform: uppercase; text-decoration: none;
-      border-radius: 12px;
-      transition: transform 0.2s, filter 0.2s;
-    }
-    .cta:hover { transform: translateY(-2px); filter: brightness(1.1); }
-  </style>
-</head>
-<body>
-  <div class="card">
-    ${content}
-  </div>
-</body>
-</html>`;
+  return resultPage({ title: 'Waitlist | ForgeFit', heading: "That link didn't work.", message, appUrl: APP_URL });
 }

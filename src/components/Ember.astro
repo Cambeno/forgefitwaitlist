@@ -1,0 +1,108 @@
+---
+/**
+ * Ember, rendered in Blender (source: forgefit/brand/ember). The loop is shot
+ * on pure black and laid over the page with `screen`, so the black drops out
+ * and only light is added. That avoids alpha video, which Safari and Chrome
+ * still can't agree on a codec for.
+ *
+ * Heat: anything on the page can dispatch
+ *   window.dispatchEvent(new CustomEvent('ember:heat', { detail: 0..1 }))
+ * and every Ember in view burns faster, taller and brighter, then cools.
+ */
+export interface Props {
+  class?: string;
+  /** Load straight away (hero only). Others wait until they are near. */
+  eager?: boolean;
+}
+const { class: cls = '', eager = false } = Astro.props;
+---
+
+<div class:list={['ember', cls]} data-ember aria-hidden="true">
+  <div class="ember-halo"></div>
+  <video
+    muted
+    loop
+    playsinline
+    disablepictureinpicture
+    preload={eager ? 'auto' : 'none'}
+    poster="/ember/ember-poster.webp"
+    width="720"
+    height="900"
+    tabindex="-1"
+  >
+    <source src="/ember/ember.webm" type="video/webm" />
+    <source src="/ember/ember.mp4" type="video/mp4" />
+  </video>
+</div>
+
+<style>
+  .ember {
+    --heat: 0;
+    position: relative;
+    aspect-ratio: 4 / 5;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .ember video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: 50% 84%;
+    transform: scale(calc(1 + var(--heat) * 0.05), calc(1 + var(--heat) * 0.13));
+    filter: brightness(calc(1 + var(--heat) * 0.18));
+    /* Guarantees the frame edge can never show, whatever the codec does to black. */
+    -webkit-mask-image: radial-gradient(50% 58% at 50% 52%, #000 60%, transparent 100%);
+    mask-image: radial-gradient(50% 58% at 50% 52%, #000 60%, transparent 100%);
+  }
+  .ember-halo {
+    position: absolute;
+    inset: -30%;
+    background: radial-gradient(closest-side, rgba(150, 215, 40, 0.3), rgba(125, 199, 40, 0.09) 48%, transparent 100%);
+    opacity: calc(0.6 + var(--heat) * 0.4);
+    transform: scale(calc(1 + var(--heat) * 0.12));
+  }
+</style>
+
+<script>
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const embers = [...document.querySelectorAll<HTMLElement>('[data-ember]')];
+  let heat = 0;
+  let target = 0;
+  let raf = 0;
+
+  function tick() {
+    // Catches fast, cools slowly, the way a fire does.
+    heat += (target - heat) * (target > heat ? 0.14 : 0.03);
+    target *= 0.985;
+    if (heat < 0.004 && target < 0.004) heat = target = 0;
+    for (const el of embers) {
+      el.style.setProperty('--heat', heat.toFixed(3));
+      const v = el.querySelector('video')!;
+      const rate = Math.round((1 + heat * 0.8) * 10) / 10;
+      if (v.playbackRate !== rate) v.playbackRate = rate;
+    }
+    raf = heat || target ? requestAnimationFrame(tick) : 0;
+  }
+  window.addEventListener('ember:heat', (e) => {
+    if (still) return;
+    target = Math.min(1, Math.max(target, (e as CustomEvent<number>).detail));
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+
+  // Only burn while visible. A blocked autoplay (iOS Low Power Mode) leaves the
+  // poster in place, which is the same flame standing still.
+  if (!still) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((en) => {
+          const v = en.target.querySelector('video')!;
+          if (en.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        }),
+      { rootMargin: '120px' }
+    );
+    embers.forEach((el) => io.observe(el));
+  }
+</script>

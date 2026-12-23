@@ -1,0 +1,63 @@
+---
+/** The F as live dots. Data and timing are shared with the app (dotMarkData.ts). */
+export interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+
+<canvas class:list={['dot-f', cls]} data-dot-f aria-hidden="true"></canvas>
+
+<script>
+  import { DOTS, DOT_W, DOT_H, dotGlow } from '../data/dotMark';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLCanvasElement>('[data-dot-f]').forEach((c) => {
+    const ctx = c.getContext('2d')!;
+    let k = 1, raf = 0, heat = 0;
+    const size = () => {
+      const w = c.clientWidth;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      c.width = w * dpr;
+      c.height = ((w * DOT_H) / DOT_W) * dpr;
+      k = c.width / DOT_W;
+      draw(1900);
+    };
+    function draw(t: number) {
+      ctx.clearRect(0, 0, c.width, c.height);
+      const dot = (x: number, y: number, r: number) => {
+        ctx.beginPath();
+        ctx.arc(x * k, y * k, r * k, 0, 7);
+        ctx.fill();
+      };
+      for (const [x, y, r, u, tw] of DOTS) {
+        const g = Math.min(1, dotGlow(u, t) + heat * (0.35 + 0.3 * Math.sin(t * 0.01 + tw * 40)));
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#263410';
+        dot(x, y, r);
+        ctx.globalAlpha = g;
+        ctx.fillStyle = '#b5f23d';
+        dot(x, y, r);
+        if (tw > 0.62 && g > 0.62) {
+          ctx.globalAlpha = Math.min(1, (g - 0.62) * 2.4);
+          ctx.fillStyle = '#f4ffd6';
+          dot(x, y, r);
+        }
+      }
+    }
+    const loop = (t: number) => {
+      heat *= 0.985;
+      draw(t);
+      raf = requestAnimationFrame(loop);
+    };
+    new ResizeObserver(size).observe(c);
+    if (still) return;
+    window.addEventListener('ember:heat', (e) => { heat = Math.max(heat, (e as CustomEvent<number>).detail); });
+    new IntersectionObserver(([en]) => {
+      cancelAnimationFrame(raf);
+      if (en.isIntersecting) raf = requestAnimationFrame(loop);
+    }).observe(c);
+  });
+</script>
+
+<style>
+  .dot-f { display: block; aspect-ratio: 336 / 426; }
+</style>

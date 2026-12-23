@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SignupForm from '../components/SignupForm.astro';
+import Ember from '../components/Ember.astro';
+import DotF from '../components/DotF.astro';
 import appHome from '../assets/app-home.png';
 import appWorkout from '../assets/app-workout.png';
 import { roadmap } from '../data/roadmap';
@@ -41,192 +43,103 @@ const schema = [
   schema={schema}
 >
   <!-- ── Hero ─────────────────────────────────────────────── -->
-  <section class="hero" aria-label="ForgeFit">
-    <!-- Particle field. Drawn behind everything, radially sparse through the
-         middle so the headline sits in a clearing rather than on top of noise. -->
-    <canvas id="field" aria-hidden="true"></canvas>
-    <div class="hero-fade" aria-hidden="true"></div>
+  <!-- One light source on the whole page: Ember. Everything in the hero is lit
+       by it or in shadow. It heats up as you type (see SignupForm). -->
+  <section class="hero" id="top" aria-label="ForgeFit">
+    <!-- The stage is one block sized off the flame, so the peak, the flame and
+         the anvil stay lined up at every width. -->
+    <div class="stage" aria-hidden="true">
+      <img class="range" src="/ember/mountains.webp" alt="" width="3000" height="1300" fetchpriority="high" />
+      <div class="shade"></div>
+      <img class="anvil" src="/ember/anvil.webp" alt="" width="1200" height="441" />
+      <Ember class="hero-ember" eager />
+    </div>
+    <canvas id="sparks" aria-hidden="true"></canvas>
 
     <div class="wrap hero-inner">
-      <div class="hero-brand hr hr-1">
-        <img src="/forge-logo.png" alt="" width="46" height="46" />
-        <span>ForgeFit</span>
-      </div>
-      <span class="eyebrow hr hr-1">Launching on the App Store</span>
-      <h1>
-        <span class="l1 hr hr-2">Train smarter.</span><span class="l2 hr hr-3">Get stronger.</span>
-      </h1>
-      <p class="hero-sub hr hr-4">
-        ForgeFit is the workout tracker that actually coaches you. Log every set in seconds, let
-        <strong>Ember, your AI coach,</strong> build sessions around your recovery, and climb the
-        ranks your volume earns.
+      <h1><span>Train smarter.</span> <span>Get stronger.</span></h1>
+      <p class="hero-sub">
+        The workout tracker that actually coaches you. Log every set in seconds, and let
+        <strong>Ember, your AI coach,</strong> build each session around how recovered you are.
       </p>
+      <SignupForm hint="Free on iPhone at launch. First in line gets first access." />
+    </div>
+  </section>
 
-      <SignupForm class="hr hr-5" />
-
-      <div class="shot">
-        <!-- Real product, not a mockup. Astro optimises these to webp with a
-             responsive srcset, so the 2.4MB of source PNG never ships. -->
+  <!-- ── Logger ───────────────────────────────────────────── -->
+  <section class="logger" aria-label="The logger" id="logger">
+    <div class="wrap sec-grid">
+      <div class="sec-copy rv">
+        <h2>Between sets is for resting. Not menus.</h2>
+        <p>
+          Built for one thumb, sweaty hands and short rests. Everything a serious log needs, nothing
+          that slows you down.
+        </p>
+        <dl class="feats">
+          <div>
+            <dt>Last session, right there</dt>
+            <dd>Every exercise shows your previous weight, reps and PR inline. Beat it.</dd>
+          </div>
+          <div>
+            <dt>One-tap sets</dt>
+            <dd>An empty set plus a tick logs last session's numbers.</dd>
+          </div>
+          <div>
+            <dt>A rest timer that follows you</dt>
+            <dd>It fires on your lock screen, and you can log the next set from the notification.</dd>
+          </div>
+          <div>
+            <dt>Lifter-grade detail</dt>
+            <dd>RPE, plate math, warmup, drop and failure sets, supersets, custom exercises.</dd>
+          </div>
+        </dl>
+      </div>
+      <!-- Real product, not a mockup. Astro optimises these to webp with a
+           responsive srcset, so the 2.4MB of source PNG never ships. -->
+      <div class="shot rv">
         <figure class="device device-a">
           <div class="device-screen">
             <Image
               src={appHome}
-              alt="ForgeFit home screen showing 76% recovery, strain and sleep rings, with AI insights and body battery"
+              alt="ForgeFit home screen: readiness 67% and high, with Ember's advice, sleep, strain and energy"
               widths={[280, 420, 560]}
-              sizes="(max-width: 640px) 70vw, 280px"
-              loading="eager"
-              fetchpriority="high"
+              sizes="(max-width: 700px) 60vw, 270px"
             />
           </div>
-          <span class="device-island" aria-hidden="true"></span>
         </figure>
-
         <figure class="device device-b">
           <div class="device-screen">
             <Image
               src={appWorkout}
-              alt="ForgeFit workout logger mid-session: bench press sets logged, rest timer counting down"
+              alt="ForgeFit workout logger: three bench press sets with last session's numbers beside each one"
               widths={[280, 420, 560]}
-              sizes="(max-width: 640px) 70vw, 280px"
-              loading="eager"
-              fetchpriority="high"
+              sizes="(max-width: 700px) 70vw, 300px"
             />
           </div>
-          <span class="device-island" aria-hidden="true"></span>
         </figure>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ── Marquee ──────────────────────────────────────────── -->
-  <div class="marquee" aria-hidden="true">
-    <div class="mq-track">
-      <span>Log</span><span class="solid">Forge</span><span>Rank up</span><span class="solid">Outlift</span
-      ><span>Log</span><span class="solid">Forge</span><span>Rank up</span><span class="solid">Outlift</span
-      ><span>Log</span><span class="solid">Forge</span><span>Rank up</span><span class="solid">Outlift</span
-      ><span>Log</span><span class="solid">Forge</span><span>Rank up</span><span class="solid">Outlift</span>
-    </div>
-  </div>
-
-  <!-- ── Logger ───────────────────────────────────────────── -->
-  <section aria-label="The logger" id="logger">
-    <div class="wrap sec-grid">
-      <div class="sec-copy rv">
-        <p class="kicker">The Logger</p>
-        <h2>Between sets is for resting. Not menus.</h2>
-        <p>
-          Built for one thumb, sweaty hands, and short windows between sets. Everything a serious log
-          needs, nothing that slows you down.
-        </p>
-        <ul class="feat-list">
-          <li>
-            <b>Last session, right there.</b>&nbsp;<span
-              >Every exercise shows your previous weight, reps and PR inline. Beat it.</span
-            >
-          </li>
-          <li>
-            <b>One-tap sets.</b>&nbsp;<span
-              >Empty set plus tick logs last session's numbers. Progressive overload in a single tap.</span
-            >
-          </li>
-          <li>
-            <b>A rest timer that follows you.</b>&nbsp;<span
-              >Fires on your lock screen, and you can log the next set straight from the notification.</span
-            >
-          </li>
-          <li>
-            <b>Plate math, done.</b>&nbsp;<span
-              >Type a weight, see the per-side plate breakdown instantly.</span
-            >
-          </li>
-          <li>
-            <b>Lifter-grade detail.</b>&nbsp;<span
-              >RPE tags, warmup, drop and failure sets, supersets, custom exercises.</span
-            >
-          </li>
-        </ul>
-      </div>
-      <div class="sec-visual rv" aria-hidden="true">
-        <div class="chat" style="max-width:380px">
-          <div class="ex-card" style="background:var(--bg)">
-            <div class="ex-name">SQUAT</div>
-            <div class="ex-last">Last: 120kg × 5 · PR 130kg</div>
-            <div class="srow ghost">
-              <span class="sbadge">1</span>
-              <span class="scell"><b>120</b></span>
-              <span class="scell"><b>5</b></span>
-              <span class="scheck"></span>
-            </div>
-          </div>
-          <div class="rest" style="margin-top:14px">
-            ⏱ <b>1:30</b> <span>Log next set from lock screen</span>
-          </div>
-        </div>
       </div>
     </div>
   </section>
 
   <!-- ── Ember ────────────────────────────────────────────── -->
-  <!-- Deliberately centred rather than another two-column row. Three
-       identical split sections in a row read as a template; this one is the
-       product's headline idea, so it gets a different shape and more air. -->
-  <section aria-label="Ember AI coach" id="ember" class="sec-tall sec-center">
-    <div class="wrap">
-      <div class="ember-head rv">
-        <svg class="flame" viewBox="0 0 48 64" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="flameOuter" x1="24" y1="3" x2="24" y2="56" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#e2ff8f" />
-              <stop offset="0.42" stop-color="#b5f23d" />
-              <stop offset="1" stop-color="#4c7f12" />
-            </linearGradient>
-            <linearGradient id="flameCore" x1="24" y1="28" x2="24" y2="55" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#ffffff" />
-              <stop offset="1" stop-color="#e6ff9c" />
-            </linearGradient>
-          </defs>
-          <path
-            class="f-outer"
-            fill="url(#flameOuter)"
-            d="M24 3c2 11 9 15 13 22 3.5 6 4 11 4 14 0 9.4-7.6 17-17 17S7 48.4 7 39c0-6 2.5-11.5 6-16 .6 3 2.4 5 4.6 5.6C15.5 20 19 9 24 3Z"
-          />
-          <path
-            class="f-core"
-            fill="url(#flameCore)"
-            d="M24 29c1.2 6 5 8.5 6.6 12 1 2.2 1.4 4 1.4 5.4 0 4.2-3.6 7.6-8 7.6s-8-3.4-8-7.6c0-2.8 1.2-5.4 3-7.4.4 1.6 1.2 2.6 2.4 3-1.4-4.4.2-9.6 2.6-13Z"
-          />
-        </svg>
-
-        <p class="kicker">Ember, your AI coach</p>
+  <section class="coach" aria-label="Ember AI coach" id="ember">
+    <Ember class="coach-ember" />
+    <div class="wrap coach-inner">
+      <div class="rv">
         <h2>A coach that has actually read your training log.</h2>
         <p class="ember-sub">
-          Ember isn't a chatbot with a six-pack avatar. It knows your history, your PRs and your plan,
-          and it programs today's session from what your body did this week.
+          Ember knows your history, your PRs and your plan, and programs today's session from what
+          your body did this week. Go on, ask.
         </p>
       </div>
-
-      <div class="chat rv" aria-hidden="true">
-        <div class="bubble user">What should I train today?</div>
-        <div class="bubble ai">
-          Recovery's at <b>72%</b>, you're primed. Push day: your bench is 2.5kg off a PR, so we're
-          opening heavy. 4×6 at 80kg, then chase it.
+      <div class="talk rv">
+        <div class="asks" role="group" aria-label="Example questions for Ember">
+          <button type="button" class="ask" data-prompt="0" aria-pressed="true">What should I train today?</button>
+          <button type="button" class="ask" data-prompt="1" aria-pressed="false">Critique my push session</button>
+          <button type="button" class="ask" data-prompt="2" aria-pressed="false">Should I deload this week?</button>
         </div>
-      </div>
-
-      <div class="ember-points rv">
-        <div class="ep glass-card-interactive" data-prompt="0">
-          <b>Ask anything</b>
-          <span>Straight answers built on your own numbers, not generic templates.</span>
-        </div>
-        <div class="ep glass-card-interactive" data-prompt="1">
-          <b>Full workouts in seconds</b>
-          <span>Generated to your goal, your equipment and how recovered you are today.</span>
-        </div>
-        <div class="ep glass-card-interactive" data-prompt="2">
-          <b>Program critique</b>
-          <span>Paste or photograph any program and get told what works, what's broken and what to change.</span>
-        </div>
+        <p class="answer" id="ember-answer" aria-live="polite">Recovery's at <b>72%</b>, you're primed. Push day: your bench is 2.5kg off a PR, so we're opening heavy. 4×6 at 80kg, then chase it.</p>
+        <p class="answer-note">Example answers. In the app, Ember uses your own numbers.</p>
       </div>
     </div>
   </section>
@@ -235,7 +148,6 @@ const schema = [
   <section aria-label="Recovery and readiness" id="recovery">
     <div class="wrap sec-grid">
       <div class="sec-copy rv">
-        <p class="kicker">Recovery-driven training</p>
         <h2>Go heavy when you're primed. Back off when you're not.</h2>
         <p>
           Connect Apple Health and ForgeFit reads your sleep, HRV and resting heart rate into one
@@ -243,7 +155,7 @@ const schema = [
           with it automatically.
         </p>
         <ul class="feat-list">
-          <li><b>Recovery, strain and sleep</b>&nbsp;<span>at a glance, every morning.</span></li>
+          <li><b>Readiness, sleep, strain and energy</b>&nbsp;<span>at a glance, every morning.</span></li>
           <li>
             <b>No junk volume.</b>&nbsp;<span
               >Under-recovered days get lighter loads and smarter work, automatically.</span
@@ -259,16 +171,16 @@ const schema = [
       <div class="sec-visual rv" aria-hidden="true">
         <div class="rings">
           <div class="ring-item">
-            <div class="ring" style="--c:var(--lime)" data-p="76"><b>76<i>%</i></b></div>
-            <span>Recovery</span>
+            <div class="ring" style="--c:var(--lime)" data-p="67"><b>67<i>%</i></b></div>
+            <span>Readiness</span>
           </div>
           <div class="ring-item">
-            <div class="ring" style="--c:#60A5FA" data-p="54"><b>11.2</b></div>
-            <span>Strain</span>
-          </div>
-          <div class="ring-item">
-            <div class="ring" style="--c:#A9BBD0" data-p="94"><b>94<i>%</i></b></div>
+            <div class="ring" style="--c:#A9BBD0" data-p="91"><b>91<i>%</i></b></div>
             <span>Sleep</span>
+          </div>
+          <div class="ring-item">
+            <div class="ring" style="--c:#F5C93F" data-p="66"><b>66<i>%</i></b></div>
+            <span>Energy</span>
           </div>
         </div>
       </div>
@@ -279,7 +191,6 @@ const schema = [
   <section aria-label="Ranks and achievements" id="ranks">
     <div class="wrap">
       <div class="ranks-head rv">
-        <p class="kicker">The Forge</p>
         <h2>Copper to Prismatic. Earned, never given.</h2>
         <p>
           Your rank is forged from real strength and consistent training, never logins or purchases.
@@ -314,7 +225,6 @@ const schema = [
     <div class="wrap">
       <div class="guides-head rv">
         <div>
-          <p class="kicker">Free training guides</p>
           <h2>Pick a split. Start Monday.</h2>
         </div>
         <p>
@@ -347,7 +257,6 @@ const schema = [
     <div class="wrap">
       <div class="guides-head rv">
         <div>
-          <p class="kicker">Roadmap</p>
           <h2>Where the forge is headed.</h2>
         </div>
         <p>
@@ -382,8 +291,9 @@ const schema = [
 
   <!-- ── Final CTA ────────────────────────────────────────── -->
   <section class="final" id="join" aria-label="Join the waitlist">
+    <DotF class="final-f" />
     <div class="wrap rv">
-      <h2>The forge <em>is hot.</em></h2>
+      <h2>The forge is hot.</h2>
       <p>ForgeFit launches soon on the App Store, free. Join the waitlist and be first through the door.</p>
       <SignupForm hint="No spam. One email when it's your turn." />
     </div>
@@ -393,95 +303,80 @@ const schema = [
 <style>
   /* ── Hero ───────────────────────────────────────────── */
   .hero {
-    padding: clamp(56px, 9vw, 110px) 0 clamp(48px, 7vw, 90px);
     position: relative;
     overflow: hidden;
+    min-height: min(880px, calc(100svh - 64px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    padding: 40px 0 64px;
+    background: #060705;
+    isolation: isolate;
   }
-  /* Grey / black / green hybrid ground.
-     Layered back to front: a cool graphite wash near the top, a wide slate
-     haze through the middle, a soft lime bloom sitting behind the headline,
-     then a vertical ramp that resolves to the page black at the bottom so the
-     hero joins the rest of the page without a seam. */
-  .hero::before {
-    content: '';
+  .stage {
+    --w: min(41vw, 64svh, 560px);
     position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(58% 42% at 50% 6%, rgba(126, 140, 155, 0.16), transparent 72%),
-      radial-gradient(78% 58% at 50% 34%, rgba(74, 86, 98, 0.26), transparent 74%),
-      radial-gradient(46% 36% at 50% 40%, rgba(181, 242, 61, 0.11), transparent 72%),
-      radial-gradient(38% 30% at 84% 60%, rgba(125, 199, 40, 0.07), transparent 70%),
-      linear-gradient(180deg, #12151a 0%, #0e1013 38%, #0b0c0f 68%, var(--bg) 100%);
-    pointer-events: none;
+    width: var(--w);
+    height: calc(var(--w) * 1.25);
+    right: max(4vw, calc(50% - 600px));
+    top: calc(47% - var(--w) * 0.72);
   }
-  #field {
+  .range {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--w) * -0.2);
+    width: max(230vw, 2700px);
+    max-width: none;
+    height: auto;
+    margin-left: calc(max(230vw, 2700px) / -2);
+    filter: brightness(0.82) contrast(1.08);
+  }
+  .stage :global(.hero-ember) { width: 100%; }
+  /* Glass needs dark behind it. Without this the lit sky bleaches the flame. */
+  .shade {
+    position: absolute;
+    inset: 10% 0 8%;
+    background: radial-gradient(closest-side, rgba(5, 8, 2, 0.84), rgba(5, 8, 2, 0.5) 52%, transparent);
+  }
+  /* The flame's foot is 84% down its frame; it stands on the anvil's face there. */
+  .anvil {
+    position: absolute;
+    left: 50%;
+    top: 81.5%;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin-left: -41.5%;
+  }
+  #sparks {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
   }
-  /* Bottom fade so the field dissolves into the page instead of being cut off
-     by the section edge. */
-  .hero-fade {
+  .hero::after {
+    content: '';
     position: absolute;
-    inset: auto 0 0 0;
-    height: 28%;
-    background: linear-gradient(to bottom, transparent, var(--bg) 82%);
+    inset: auto 0 0;
+    height: 90px;
+    background: linear-gradient(transparent, var(--bg));
     pointer-events: none;
   }
-  .hero .wrap {
-    position: relative;
+  /* Keeps the copy off the lit part of the sky. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(6, 7, 5, 0.86), rgba(6, 7, 5, 0.6) 38%, transparent 62%);
+    pointer-events: none;
   }
-
-  .hr {
-    opacity: 0;
-    transform: translateY(26px);
-    animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  .hr-1 { animation-delay: 0.05s; }
-  .hr-2 { animation-delay: 0.15s; }
-  .hr-3 { animation-delay: 0.28s; }
-  .hr-4 { animation-delay: 0.4s; }
-  .hr-5 { animation-delay: 0.52s; }
-  @keyframes rise {
-    to { opacity: 1; transform: none; }
-  }
-
-  h1 :global(.l1),
-  h1 :global(.l2) { display: block; }
-  /* Centred composition. The headline is measured against the full wrap, so
-     the display type has the whole page width to size against. */
   .hero-inner {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    width: 100%;
+    z-index: 2;
   }
-  /* Lockup above the headline, the way the reference leads with its wordmark. */
-  .hero-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: clamp(22px, 3.5vw, 34px);
-  }
-  .hero-brand img {
-    width: clamp(36px, 5vw, 46px);
-    height: auto;
-    border-radius: 11px;
-  }
-  .hero-brand span {
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: clamp(22px, 3.4vw, 30px);
-    letter-spacing: -0.03em;
-  }
-  .hero-inner :global(.signup) {
-    margin-left: auto;
-    margin-right: auto;
-    text-align: left;
-  }
+
   .shot {
     width: 100%;
     display: flex;
@@ -497,8 +392,8 @@ const schema = [
     --radius: clamp(30px, 3.6vw, 44px);
     position: relative;
     flex: none;
-    width: clamp(196px, 23vw, 280px);
-    aspect-ratio: 1170 / 2532;
+    width: clamp(190px, 18.5vw, 250px);
+    aspect-ratio: 1206 / 2622;
     margin: 0;
     padding: var(--bezel);
     border-radius: var(--radius);
@@ -522,60 +417,26 @@ const schema = [
     object-fit: cover;
     display: block;
   }
-  /* Dynamic Island. The screenshots carry a real status bar, so the pill is
-     what sells them as a device rather than a flat image. */
-  .device-island {
-    position: absolute;
-    top: calc(var(--bezel) + 8px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: 27%;
-    height: 2.1%;
-    min-height: 9px;
-    background: #000;
-    border-radius: 999px;
-  }
-
   /* Opposing tilt, and the logger sits forward: it is the lead claim. */
   .device-a { transform: rotate(-5deg) translateY(14px) scale(0.955); z-index: 1; }
   .device-b { transform: rotate(4deg) translateY(-10px); z-index: 2; }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--lime);
-    margin-bottom: 22px;
-  }
-  .eyebrow::before {
-    content: '';
-    width: 22px;
-    height: 2px;
-    background: var(--lime);
-  }
-  /* Mobile-first sizing, derived from measurement rather than taste.
-     The old 46px floor made "Train smarter." 416px wide inside a 350px column
-     on a 390px phone, so each line wrapped and the headline broke into four
-     ragged lines. Floor and slope are set so both lines stay unbroken from
-     320px (the narrowest phone still in use) upward. */
   h1 {
     font-weight: 900;
-    font-size: clamp(30px, 9.4vw, 88px);
-    line-height: 0.94;
-    letter-spacing: -0.035em;
+    font-size: clamp(38px, 5.7vw, 82px);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
     text-transform: uppercase;
-    text-wrap: balance;
   }
-  h1 :global(.l2) { color: var(--lime); }
+  h1 span {
+    display: block;
+    white-space: nowrap;
+  }
   .hero-sub {
-    margin-top: 20px;
-    font-size: clamp(16.5px, 4.3vw, 19px);
-    line-height: 1.55;
-    color: var(--text-2);
-    max-width: 54ch;
+    margin-top: 28px;
+    font-size: clamp(17px, 1.6vw, 20px);
+    line-height: 1.5;
+    color: #b9beb0;
+    max-width: 44ch;
     text-wrap: pretty;
   }
   .hero-sub strong {
@@ -583,193 +444,8 @@ const schema = [
     font-weight: 600;
   }
 
-
-  /* ── Marquee ────────────────────────────────────────── */
-  .marquee {
-    overflow: hidden;
-    white-space: nowrap;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    padding: 18px 0;
-    background: var(--bg);
-  }
-  .mq-track {
-    display: inline-block;
-    animation: mq 26s linear infinite;
-    will-change: transform;
-  }
-  .mq-track span {
-    font-family: var(--display);
-    font-weight: 900;
-    text-transform: uppercase;
-    font-size: clamp(28px, 4.4vw, 52px);
-    letter-spacing: -0.01em;
-    padding-right: 18px;
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgba(181, 242, 61, 0.55);
-  }
-  .mq-track span.solid {
-    color: var(--lime);
-    -webkit-text-stroke: 0;
-  }
-  @keyframes mq {
-    to { transform: translateX(-50%); }
-  }
-
-  /* ── Phone mockup ───────────────────────────────────── */
-  .phone {
-    --rot: 2.5deg;
-    width: min(320px, 82vw);
-    margin: 0 auto;
-    /* Tinted toward the brand hue rather than pure #000. */
-    background: #050507;
-    border-radius: 44px;
-    padding: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    /* The mockup was near-invisible dark-on-dark. A tighter lime halo lifts it
-       off the background without turning into decorative glow. */
-    box-shadow:
-      0 40px 90px -30px rgba(0, 0, 0, 0.9),
-      0 0 0 1px rgba(181, 242, 61, 0.06),
-      0 0 90px -20px rgba(181, 242, 61, 0.32);
-    transform: rotate(var(--rot));
-    /* `both`, not `backwards`. With `backwards` the end state was never
-       retained, so the mockup sat at the keyframe's opacity:0 start and the
-       hero's main visual was invisible on every device. */
-    animation:
-      phoneIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both,
-      bob 7s ease-in-out 1.6s infinite;
-  }
-  /* Rotation goes through a custom property so the mobile override actually
-     applies. Previously `.phone { transform: rotate(0deg) }` under 860px was
-     silently ignored, because the running `bob` animation overrides a plain
-     transform declaration. */
-  /* Deliberately does NOT animate opacity. The hero's main visual must never
-     depend on an animation completing — when this keyframe controlled opacity,
-     any stall left the mockup at `opacity: 0` and the hero simply had a hole in
-     it. It now slides into place and is visible either way. */
-  @keyframes phoneIn {
-    from { transform: rotate(var(--rot)) translateY(34px); }
-    to { transform: rotate(var(--rot)) translateY(0); }
-  }
-  @keyframes bob {
-    0%, 100% { transform: rotate(var(--rot)) translateY(0); }
-    50% { transform: rotate(calc(var(--rot) * 0.88)) translateY(-10px); }
-  }
-  .screen {
-    background: var(--bg);
-    border-radius: 34px;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    padding: 18px 14px 16px;
-    font-size: 13px;
-  }
-  .scr-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 4px;
-  }
-  .scr-label {
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    color: #8a929b;
-    font-weight: 700;
-  }
-  .scr-timer {
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: 15px;
-    color: var(--lime);
-    font-variant-numeric: tabular-nums;
-  }
-  .scr-title {
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: 21px;
-    letter-spacing: -0.02em;
-    margin-bottom: 12px;
-  }
-  .ex-card {
-    background: var(--bg-2);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 12px;
-  }
-  .ex-name {
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: 13px;
-    letter-spacing: 0.03em;
-  }
-  .ex-last { font-size: 10.5px; color: var(--text-3); margin: 3px 0 10px; }
-  .srow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 0;
-    border-top: 1px solid var(--line);
-    font-variant-numeric: tabular-nums;
-  }
-  .sbadge {
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    flex: none;
-    display: grid;
-    place-items: center;
-    background: rgba(255, 255, 255, 0.06);
-    font-weight: 700;
-    font-size: 12px;
-  }
-  .scell {
-    flex: 1;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    text-align: center;
-    padding: 6px 0;
-    font-weight: 600;
-  }
-  .scheck {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    flex: none;
-    display: grid;
-    place-items: center;
-    border: 2px solid rgba(255, 255, 255, 0.16);
-  }
-  .srow.done .scell { background: rgba(181, 242, 61, 0.12); color: var(--lime); }
-  .srow.done .scheck {
-    background: var(--lime);
-    border-color: var(--lime);
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 800;
-  }
-  .srow.ghost .scell { color: var(--text-3); }
-  .srow.ghost .scell b { font-weight: 400; opacity: 0.55; }
-  .rest {
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(181, 242, 61, 0.08);
-    border: 1px solid rgba(181, 242, 61, 0.25);
-    border-radius: 10px;
-    padding: 8px 10px;
-  }
-  .rest b {
-    font-family: var(--display);
-    color: var(--lime);
-    font-variant-numeric: tabular-nums;
-  }
-  .rest span { margin-left: auto; font-size: 11px; color: var(--text-3); font-weight: 600; }
-  .rpe-tag { color: var(--lime); font-size: 10px; font-weight: 700; }
-
   /* ── Sections ───────────────────────────────────────── */
-  section { padding: clamp(64px, 9vw, 120px) 0; }
-  section + section { border-top: 1px solid var(--line); }
+  section { padding: clamp(56px, 7.5vw, 104px) 0; }
   .sec-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -778,120 +454,64 @@ const schema = [
   }
   h2 {
     font-weight: 900;
-    font-size: clamp(33px, 7.6vw, 48px);
+    font-size: clamp(34px, 5.2vw, 62px);
     line-height: 1.02;
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
   .sec-copy p { margin-top: 16px; color: var(--text-2); font-size: 16.5px; max-width: 52ch; }
-  .feat-list { margin-top: 22px; list-style: none; }
-  .feat-list li {
-    padding: 11px 0 11px 30px;
-    border-top: 1px solid var(--line);
+  .feats { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 32px; }
+  .feats dt, .feat-list b { font-family: var(--display); font-weight: 800; font-size: 16px; color: var(--text); }
+  .feats dd { margin-top: 6px; font-size: 15.5px; line-height: 1.5; color: var(--text-2); }
+  .feat-list { margin-top: 26px; list-style: none; display: grid; gap: 14px; }
+  .feat-list li { font-size: 16px; color: var(--text-2); }
+
+  /* The phones stand in the last of the hero's light. */
+  .logger { position: relative; }
+  .logger .shot { margin-top: 0; }
+
+  /* ── Ember, the coach ────────────────────────────────── */
+  .coach {
     position: relative;
-    font-size: 15.5px;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(var(--bg), #070905 22%, #070905 78%, var(--bg));
   }
-  .feat-list li::before {
-    content: '→';
-    color: var(--lime);
-    font-weight: 700;
+  .coach :global(.coach-ember) {
     position: absolute;
-    left: 0;
-    top: 10px;
+    left: max(-90px, calc(50% - 700px));
+    top: 50%;
+    height: min(104%, 860px);
+    translate: 0 -50%;
   }
-  .feat-list b { color: var(--text); font-weight: 600; }
-  .feat-list span { color: var(--text-2); }
-
-  /* Ember chat mockup */
-  .chat {
-    background: var(--bg-2);
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    padding: 22px;
-    max-width: 420px;
-    margin: 0 auto;
-    box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7);
+  .coach :global(.ember-halo) { inset: -4%; }
+  .coach-inner { display: grid; justify-items: end; gap: 40px; z-index: 1; }
+  .coach-inner > div { width: min(100%, 580px); }
+  .ember-sub { margin-top: 18px; color: #b9beb0; font-size: 18px; line-height: 1.55; max-width: 48ch; }
+  .asks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ask {
+    font: 600 15px var(--body);
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 18px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
-  /* SVG flame. Replaces a stack of rotated CSS teardrops that read as a green
-     blob at this size; a real path holds its silhouette at any scale. */
-  .flame {
-    display: block;
-    width: clamp(46px, 7vw, 62px);
-    height: auto;
-    margin: 0 auto 22px;
-    filter: drop-shadow(0 8px 30px rgba(181, 242, 61, 0.42));
-    transform-origin: 50% 92%;
-    animation: flameSway 3.4s ease-in-out infinite;
-  }
-  .flame .f-core {
-    transform-origin: 50% 88%;
-    animation: flameCore 1.9s ease-in-out infinite;
-  }
-  @keyframes flameSway {
-    0%, 100% { transform: rotate(0deg) scale(1, 1); }
-    35% { transform: rotate(-1.6deg) scale(0.985, 1.02); }
-    70% { transform: rotate(1.4deg) scale(1.015, 0.985); }
-  }
-  @keyframes flameCore {
-    0%, 100% { transform: scaleY(1) translateY(0); opacity: 0.95; }
-    50% { transform: scaleY(0.9) translateY(1.5px); opacity: 0.74; }
-  }
-
-  /* ── Ember, centred ──────────────────────────────────── */
-  /* Deliberately taller than its neighbours. Uniform section padding across
-     the whole page flattens it; this is the section that should breathe. */
-  .sec-tall { padding: clamp(88px, 13vw, 168px) 0; }
-  .sec-center { text-align: center; }
-  .ember-head { max-width: 780px; margin: 0 auto; }
-  .ember-sub {
-    margin: 16px auto 0;
-    color: var(--text-2);
-    font-size: 17px;
-    line-height: 1.65;
-    max-width: 58ch;
+  .ask:hover { border-color: var(--lime); }
+  .ask[aria-pressed='true'] { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+  .answer {
+    margin-top: 24px;
+    min-height: 5.6em;
+    font-size: clamp(20px, 2.2vw, 25px);
+    line-height: 1.4;
+    font-weight: 500;
     text-wrap: pretty;
   }
-  #ember .chat {
-    margin: clamp(32px, 5vw, 48px) auto 0;
-    text-align: left;
-  }
-  .ember-points {
-    margin-top: clamp(40px, 6vw, 64px);
-    padding-top: clamp(28px, 4vw, 40px);
-    border-top: 1px solid var(--line);
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: clamp(20px, 3vw, 36px);
-    text-align: left;
-  }
-  .ep b {
-    display: block;
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: 16px;
-    margin-bottom: 8px;
-  }
-  .ep span { font-size: 15.5px; color: var(--text-2); line-height: 1.6; }
-  .bubble {
-    border-radius: 16px;
-    padding: 12px 14px;
-    font-size: 14px;
-    margin-top: 10px;
-    max-width: 88%;
-  }
-  .bubble.user {
-    background: var(--lime);
-    color: var(--ink);
-    font-weight: 600;
-    margin-left: auto;
-    border-bottom-right-radius: 5px;
-  }
-  .bubble.ai {
-    background: var(--bg-3);
-    border: 1px solid var(--line);
-    border-bottom-left-radius: 5px;
-  }
-  .bubble.ai b { color: var(--lime); }
+  .answer :global(b) { color: var(--lime); font-weight: 700; }
+  .answer-note { margin-top: 14px; font-size: 13.5px; color: var(--text-2); }
 
   /* Rings */
   @property --p {
@@ -899,8 +519,13 @@ const schema = [
     inherits: false;
     initial-value: 0;
   }
-  .rings { display: flex; gap: clamp(14px, 2.5vw, 28px); justify-content: center; }
+  .rings { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 24px 36px; }
   .ring-item { text-align: center; }
+  .ring-item:first-child { grid-row: span 2; }
+  .ring-item:first-child .ring { width: clamp(190px, 25vw, 310px); height: clamp(190px, 25vw, 310px); box-shadow: 0 0 110px -20px rgba(181, 242, 61, 0.45); }
+  .ring-item:first-child .ring::before { inset: clamp(14px, 1.8vw, 22px); }
+  .ring-item:first-child .ring b { font-size: clamp(58px, 7.6vw, 96px); letter-spacing: -0.05em; }
+  .ring-item:first-child span { font-size: 16px; color: var(--text); }
   .ring {
     --p: 0;
     --c: var(--lime);
@@ -943,19 +568,26 @@ const schema = [
   }
 
   /* Ranks */
-  .ranks-head { text-align: center; max-width: 640px; margin: 0 auto; }
+  .ranks-head { position: relative; z-index: 1; max-width: 560px; }
+  @media (min-width: 861px) { .ranks-head { margin-bottom: -190px; } }
   .ranks-head p { margin-top: 16px; color: var(--text-2); font-size: 16.5px; }
+  /* Seven tiers as a climb: every step is higher and the stone is bigger. */
   .gems {
-    margin-top: clamp(36px, 5vw, 56px);
+    margin-top: clamp(28px, 3vw, 40px);
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: clamp(8px, 1.6vw, 20px);
+    grid-template-columns: 0.72fr 0.8fr 0.9fr 1fr 1.12fr 1.26fr 1.9fr;
+    gap: clamp(8px, 1.4vw, 18px);
     align-items: end;
   }
+  .gem:nth-child(2) { margin-bottom: 18px; }
+  .gem:nth-child(3) { margin-bottom: 38px; }
+  .gem:nth-child(4) { margin-bottom: 60px; }
+  .gem:nth-child(5) { margin-bottom: 84px; }
+  .gem:nth-child(6) { margin-bottom: 110px; }
+  .gem:nth-child(7) { margin-bottom: 138px; }
   .gem { text-align: center; }
   .gem img {
     width: 100%;
-    max-width: 110px;
     margin: 0 auto;
     filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
     transition: transform 0.25s ease;
@@ -974,7 +606,7 @@ const schema = [
   .gems.rv.in .gem:nth-child(5) { transition-delay: 0.28s; }
   .gems.rv.in .gem:nth-child(6) { transition-delay: 0.35s; }
   .gems.rv.in .gem:nth-child(7) { transition-delay: 0.45s; }
-  .gem.prismatic img { animation: shimmer 6s ease-in-out infinite; max-width: 130px; }
+  .gem.prismatic img { animation: shimmer 6s ease-in-out infinite; }
   @keyframes shimmer {
     0%, 100% { filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)) hue-rotate(0deg) brightness(1); }
     50% { filter: drop-shadow(0 14px 30px rgba(181, 242, 61, 0.35)) hue-rotate(24deg) brightness(1.12); }
@@ -990,17 +622,17 @@ const schema = [
   }
   .gem.prismatic span { color: var(--lime); }
   .trophies {
-    margin-top: clamp(48px, 7vw, 72px);
+    margin-top: clamp(36px, 5vw, 60px);
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     gap: clamp(10px, 2.4vw, 32px);
     flex-wrap: wrap;
   }
   .trophies img {
-    width: clamp(72px, 10vw, 120px);
+    width: clamp(58px, 14vw, 170px);
     filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
   }
-  .troph-note { text-align: center; margin-top: 20px; color: var(--text-3); font-size: 14px; }
+  .troph-note { margin-top: 20px; color: var(--text-3); font-size: 14px; }
 
   /* ── Guides ─────────────────────────────────────────── */
   .guides-head {
@@ -1100,12 +732,27 @@ const schema = [
   .guides-all a { color: var(--text-2); text-decoration: none; font-weight: 600; }
   .guides-all a:hover { color: var(--lime); }
 
-  /* Final CTA */
-  .final { text-align: center; }
-  .final h2 { font-size: clamp(38px, 6vw, 68px); text-transform: uppercase; }
-  .final h2 em { font-style: normal; color: var(--lime); }
-  .final p { margin: 18px auto 0; color: var(--text-2); max-width: 46ch; }
-  .final :global(.signup) { margin: 30px auto 0; }
+  /* Final CTA: the dotted F, light sweeping through it, over the headline. */
+  .final {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    text-align: center;
+    padding: clamp(400px, 46vw, 640px) 0 clamp(72px, 9vw, 120px);
+    background: linear-gradient(var(--bg), #070905 50%, var(--bg));
+  }
+  .final :global(.final-f) {
+    position: absolute;
+    top: clamp(48px, 6vw, 88px);
+    left: 50%;
+    width: clamp(250px, 30vw, 400px);
+    translate: -46% 0;
+    z-index: -1;
+  }
+  .final h2 { font-size: clamp(40px, 9vw, 116px); line-height: 0.92; letter-spacing: -0.045em; text-transform: uppercase; }
+  .final p { margin: 20px auto 0; color: #b9beb0; max-width: 46ch; font-size: 17px; }
+  .final :global(.signup) { margin: 30px auto 0; text-align: left; }
+  .final :global(.signup .hint), .final :global(.signup .consent) { text-align: center; max-width: none; }
 
   /* ── Responsive ─────────────────────────────────────── */
   /* Two tilted phones get cramped on a phone. Show the logger only, flat and
@@ -1116,93 +763,74 @@ const schema = [
   }
 
   @media (max-width: 860px) {
-    .hero-grid, .sec-grid { grid-template-columns: 1fr; }
-    .sec-visual.lead { order: -1; }
-    /* Sits flat on a phone — the tilt reads as a rendering glitch at this size. */
-    .phone { --rot: 0deg; margin-top: 20px; }
-    .gems { grid-template-columns: repeat(4, 1fr); row-gap: 26px; }
+    .sec-grid { grid-template-columns: minmax(0, 1fr); }
+    .gems { grid-template-columns: repeat(3, 1fr); gap: 22px 14px; align-items: center; }
+    .gems .gem:nth-child(n) { margin-bottom: 0; }
+    .gem.prismatic { grid-column: 1 / -1; order: -1; }
+    .gem.prismatic img { width: min(64vw, 280px); }
+
+    /* Phone: the flame stands above the headline and the form stays on the
+       first screen. */
+    .hero { min-height: 0; padding: 0 0 48px; align-items: start; }
+    .hero::before { background: linear-gradient(transparent 43%, rgba(6, 7, 5, 0.8) 52%, #060705 62%); }
+    .stage { --w: min(70vw, 34svh); right: auto; left: calc(50% - var(--w) / 2); top: -22px; }
+    .hero-inner { padding-top: calc(min(70vw, 34svh) * 1.42 - 8px); }
+    .range { width: 1500px; margin-left: -750px; top: calc(var(--w) * -0.02); }
+    h1 { font-size: clamp(28px, 9.9vw, 84px); }
+    .hero-sub { margin-top: 18px; }
+
+    .coach :global(.coach-ember) { left: 50%; top: -30px; height: auto; width: min(100vw, 440px); translate: -50% 0; }
+    .coach-inner { justify-items: start; padding-top: min(108vw, 476px); }
+    .coach { padding-top: 0; }
   }
-  @media (min-width: 861px) {
-    .sec-grid.flip .sec-visual { order: -1; }
+  @media (max-width: 460px) {
+    .feats { grid-template-columns: 1fr; gap: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hr { opacity: 1; transform: none; animation: none; }
-    .phone { animation: none; }
-    .mq-track { animation: none; }
     .gem.prismatic img { animation: none; }
     .gems.rv .gem { opacity: 1; transform: none; }
     .gem:hover img { transform: none; }
     .ring { transition: none; }
-    /* The field still renders under reduced motion, it just holds still and
-       sits back a little. Hiding it entirely would strip the hero's texture. */
-    #field { opacity: 0.6; }
-    .flame, .flame .f-core { animation: none; }
   }
 </style>
 
 <script>
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Living mockup: workout timer ticks up, rest counts down.
-  if (!reduceMotion) {
-    let workoutS = 41 * 60 + 20;
-    let restS = 47;
-    const fmt = (s: number) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    const timerEl = document.getElementById('live-timer');
-    const restEl = document.getElementById('live-rest');
-    setInterval(() => {
-      workoutS += 1;
-      restS = restS <= 1 ? 90 : restS - 1;
-      if (timerEl) timerEl.textContent = fmt(workoutS);
-      if (restEl) restEl.textContent = fmt(restS);
-    }, 1000);
-  }
+  const heat = (n: number) => window.dispatchEvent(new CustomEvent('ember:heat', { detail: n }));
 
-  // Interactive Set Logging in Phone Mockup
-  document.querySelectorAll<HTMLElement>('.srow').forEach((row) => {
-    row.addEventListener('click', () => {
-      row.classList.toggle('done');
-      row.classList.toggle('ghost');
-      const check = row.querySelector('.scheck');
-      if (check) {
-        check.textContent = row.classList.contains('done') ? '✓' : '';
-      }
-    });
-  });
-
-  // Interactive Ember AI Coach Simulator
-  const emberPrompts = [
-    {
-      q: "What should I train today?",
-      a: "Recovery's at <b>72%</b>, you're primed. Push day: your bench is 2.5kg off a PR, so we're opening heavy. 4×6 at 80kg, then chase it."
-    },
-    {
-      q: "Critique my Push session",
-      a: "Solid volume, but you hit <b>RPE 10</b> on set 2 of incline bench. Drop weight 5% on set 3 to protect your triceps for dips."
-    },
-    {
-      q: "Should I deload this week?",
-      a: "Your 7-day average strain hit <b>14.8</b> and sleep quality dropped. Take 2 days light work or 60% loads — come back primed next Monday."
-    }
+  // Ask Ember: the flame stokes, then the answer comes out word by word.
+  const answers = [
+    "Recovery's at <b>72%</b>, you're primed. Push day: your bench is 2.5kg off a PR, so we're opening heavy. 4×6 at 80kg, then chase it.",
+    'Solid volume, but you hit <b>RPE 10</b> on set 2 of incline. Drop 5% on set 3 and save your triceps for dips.',
+    'Your 7-day strain averaged <b>14.8</b> and your sleep dropped. Take two light days at 60%, then come back primed on Monday.',
   ];
-
-  const userBubble = document.querySelector<HTMLElement>('#ember .bubble.user');
-  const aiBubble = document.querySelector<HTMLElement>('#ember .bubble.ai');
-  document.querySelectorAll<HTMLElement>('.ep[data-prompt]').forEach((chip, idx) => {
-    chip.addEventListener('click', () => {
-      const data = emberPrompts[idx] || emberPrompts[0];
-      if (userBubble && aiBubble) {
-        userBubble.style.opacity = '0.5';
-        aiBubble.style.opacity = '0.5';
-        setTimeout(() => {
-          userBubble.textContent = data.q;
-          aiBubble.innerHTML = data.a;
-          userBubble.style.opacity = '1';
-          aiBubble.style.opacity = '1';
-        }, 150);
+  const answerEl = document.getElementById('ember-answer')!;
+  const asks = [...document.querySelectorAll<HTMLButtonElement>('.ask')];
+  let speaking = 0;
+  asks.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      asks.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const html = answers[Number(btn.dataset.prompt)];
+      clearInterval(speaking);
+      if (reduceMotion) {
+        answerEl.innerHTML = html;
+        return;
       }
-    });
-  });
+      heat(0.9);
+      // Every word is in the DOM from the start, so nothing reflows and screen
+      // readers get one complete sentence.
+      const words = html.split(' ');
+      answerEl.innerHTML = words.map((w) => `<span style="opacity:0">${w}</span>`).join(' ');
+      const spans = answerEl.children;
+      let i = -5;
+      speaking = window.setInterval(() => {
+        if (i >= 0) (spans[i] as HTMLElement).style.opacity = '1';
+        if (i % 4 === 0) heat(0.5);
+        if (++i >= spans.length) clearInterval(speaking);
+      }, 55);
+    })
+  );
 
   // Rings sweep to value when revealed.
   const ringIo = new IntersectionObserver(
@@ -1224,207 +852,91 @@ const schema = [
   });
 
   /**
-   * Hero particle field.
-   *
-   * Dots scattered radially outward from the hero centre, with a clearing
-   * through the middle so the headline reads against empty space. Palette is
-   * brand-only: lime, ember green, mint, slate and silver.
-   *
-   * The density mask is applied at DRAW time, not only at spawn. Particles
-   * drift outward, so masking only on creation would let them wander into the
-   * clearing and muddy the headline.
+   * Sparks coming off the hero flame. They rise, curl and burn out, and the
+   * pointer pushes them like a draught. More of them when Ember is stoked, and a
+   * burst when somebody joins.
    */
-  (function particleField() {
-    const canvas = document.getElementById('field') as HTMLCanvasElement | null;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const hero = canvas.parentElement as HTMLElement;
-
-    type Tone = 'lime' | 'ember' | 'mint' | 'grey' | 'silver';
-    type Particle = {
-      x: number; y: number;        // normalised 0..1, so resize is free
-      vx: number; vy: number;
-      w: number;                   // dot diameter
-      tone: Tone; alpha: number;
-      tw: number; phase: number;
-    };
-
-    const TONE: Record<Tone, string> = {
-      lime: '181, 242, 61',
-      ember: '125, 199, 40',
-      mint: '74, 222, 128',
-      grey: '74, 86, 98',
-      silver: '244, 244, 246',
-    };
-
-    let w = 0, h = 0;
-    let mouseX = -9999, mouseY = -9999;
-    let raf = 0, running = false, ready = false;
-    let particles: Particle[] = [];
+  (function sparks() {
+    const canvas = document.getElementById('sparks') as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d')!;
+    const hero = canvas.parentElement!;
+    const flame = hero.querySelector<HTMLElement>('.hero-ember')!;
+    type Spark = { x: number; y: number; vx: number; vy: number; r: number; life: number; age: number; seed: number };
+    let list: Spark[] = [];
+    let w = 0, h = 0, fx = 0, fy = 0, fw = 0;
+    let hot = 0, due = 0, last = 0, raf = 0;
+    let mx = -999, my = -999, wind = 0;
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
+    function measure() {
+      const r = canvas.getBoundingClientRect();
+      const f = flame.getBoundingClientRect();
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      w = r.width; h = r.height;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fx = f.left - r.left + f.width / 2;
+      fy = f.top - r.top + f.height * 0.5;
+      fw = f.width;
+    }
+    function emit(burst = false): Spark {
+      return {
+        x: fx + rand(-0.16, 0.16) * fw,
+        y: fy + rand(-0.12, 0.2) * fw,
+        vx: burst ? rand(-190, 190) : rand(-16, 16),
+        vy: burst ? rand(-420, -90) : rand(-95, -35),
+        r: Math.random() < 0.15 ? rand(2, 3.2) : rand(0.7, 1.7),
+        life: burst ? rand(1.4, 3.2) : rand(2.6, 6),
+        age: 0,
+        seed: rand(0, 9),
+      };
+    }
+    function frame(t: number) {
+      const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+      last = t;
+      hot *= 0.985; wind *= 0.95;
+      due += dt * (15 + hot * 70);
+      while (due > 1) { due--; if (list.length < 420) list.push(emit()); }
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      list = list.filter((p) => (p.age += dt) < p.life && p.y > -10);
+      for (const p of list) {
+        const curl = Math.sin(p.y * 0.012 + p.seed + t * 0.0006) * 34;
+        const dx = p.x - mx, dy = p.y - my;
+        const near = Math.max(0, 1 - Math.hypot(dx, dy) / 170);
+        p.vx += (curl - p.vx) * dt * 1.4 + near * (wind * 9 + Math.sign(dx) * 60) * dt;
+        p.vy += (-62 - hot * 60 - p.vy) * dt * 0.9;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const k = p.age / p.life;
+        const a = Math.min(1, p.age * 5) * (1 - k) * (0.7 + 0.3 * Math.sin(t * 0.012 + p.seed * 7));
+        const g = 255 - k * 60, red = 225 - k * 120;
+        const len = Math.min(9, Math.hypot(p.vx, p.vy) * 0.035);
+        const v = Math.hypot(p.vx, p.vy) || 1;
+        ctx.strokeStyle = `rgba(${red | 0},${g | 0},${(120 - k * 100) | 0},${a.toFixed(3)})`;
+        ctx.lineWidth = p.r * (1 - k * 0.5);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - (p.vx / v) * len, p.y - (p.vy / v) * len);
+        ctx.stroke();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    measure();
+    if (reduceMotion) return;
+    new ResizeObserver(measure).observe(hero);
     hero.addEventListener('pointermove', (e) => {
-      const r = canvas!.getBoundingClientRect();
-      mouseX = e.clientX - r.left;
-      mouseY = e.clientY - r.top;
+      const r = canvas.getBoundingClientRect();
+      const nx = e.clientX - r.left;
+      if (mx > -900) wind = Math.max(-40, Math.min(40, nx - mx));
+      mx = nx; my = e.clientY - r.top;
     });
-    hero.addEventListener('pointerleave', () => {
-      mouseX = -9999;
-      mouseY = -9999;
-    });
-
-    /** 0 through the central clearing, 1 out at the edges. */
-    function mask(nx: number, ny: number) {
-      const dx = (nx - 0.5) * 2.2;
-      const dy = (ny - 0.45) * 2.6;
-      const d = Math.sqrt(dx * dx + dy * dy);
-      return Math.min(1, Math.max(0, (d - 0.28) / 0.65));
-    }
-
-    function build() {
-      const target = Math.max(80, Math.min(380, Math.round((w * h) / 4800)));
-      particles = [];
-      let guard = 0;
-      while (particles.length < target && guard < target * 50) {
-        guard++;
-        const nx = Math.random();
-        const ny = Math.random();
-        const m = mask(nx, ny);
-        if (Math.random() > m * m) continue;
-
-        const r = Math.random();
-        const tone: Tone =
-          r < 0.25 ? 'lime' : r < 0.4 ? 'ember' : r < 0.55 ? 'mint' : r < 0.8 ? 'grey' : 'silver';
-        const radAng = Math.atan2((ny - 0.45) * h, (nx - 0.5) * w);
-        // Mixed sizes so the field reads as depth, not a uniform speckle.
-        const big = Math.random() < 0.16;
-
-        particles.push({
-          x: nx, y: ny,
-          vx: Math.cos(radAng) * rand(0.00008, 0.00025),
-          vy: Math.sin(radAng) * rand(0.00008, 0.00025),
-          w: big ? rand(3.2, 5) : rand(1.4, 2.9),
-          tone,
-          alpha:
-            tone === 'lime' ? rand(0.4, 0.95) : tone === 'ember' ? rand(0.3, 0.7) : rand(0.18, 0.55),
-          tw: rand(0.0008, 0.0025),
-          phase: rand(0, Math.PI * 2),
-        });
-      }
-    }
-
-    /**
-     * Measure from the canvas's own box, not `hero.offsetWidth`. The hero is
-     * still growing while fonts and the device shots settle, so an early read
-     * captured width 0 and the field never painted at all.
-     */
-    function size() {
-      const r = canvas!.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1) return false;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = r.width;
-      h = r.height;
-      canvas!.width = Math.round(w * dpr);
-      canvas!.height = Math.round(h * dpr);
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      build();
-      return true;
-    }
-
-    function draw(t: number) {
-      ctx!.clearRect(0, 0, w, h);
-      for (const p of particles) {
-        const m = mask(p.x, p.y);
-        if (m <= 0.001) continue;
-        const flick = 0.76 + 0.24 * Math.sin(t * p.tw + p.phase);
-        const a = p.alpha * flick * (m * m);
-        if (a < 0.01) continue;
-        ctx!.fillStyle = `rgba(${TONE[p.tone]}, ${a.toFixed(3)})`;
-        ctx!.beginPath();
-        ctx!.arc(p.x * w, p.y * h, p.w * 0.5, 0, Math.PI * 2);
-        ctx!.fill();
-      }
-    }
-
-    function step(t: number) {
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // Cursor deflection: nearby dots ease away from the pointer.
-        if (mouseX > 0 && mouseY > 0) {
-          const px = p.x * w;
-          const py = p.y * h;
-          const mdx = px - mouseX;
-          const mdy = py - mouseY;
-          const md = Math.sqrt(mdx * mdx + mdy * mdy);
-          if (md < 140 && md > 1) {
-            const force = ((140 - md) / 140) * 0.0006;
-            p.x += (mdx / md) * force;
-            p.y += (mdy / md) * force;
-          }
-        }
-
-        // Recycle back toward the centre ring once a dot leaves the frame.
-        if (p.y < -0.05 || p.y > 1.05 || p.x < -0.05 || p.x > 1.05) {
-          const ang = rand(0, Math.PI * 2);
-          const dist = rand(0.28, 0.45);
-          p.x = 0.5 + Math.cos(ang) * dist;
-          p.y = 0.45 + Math.sin(ang) * dist;
-        }
-      }
-      draw(t);
-      raf = requestAnimationFrame(step);
-    }
-
-    function start() {
-      if (running || reduceMotion || !ready) return;
-      running = true;
-      raf = requestAnimationFrame(step);
-    }
-    function stop() {
-      running = false;
+    hero.addEventListener('pointerleave', () => { mx = my = -999; });
+    window.addEventListener('ember:heat', (e) => { hot = Math.max(hot, (e as CustomEvent<number>).detail); });
+    window.addEventListener('ember:burst', () => { for (let i = 0; i < 160; i++) list.push(emit(true)); });
+    new IntersectionObserver(([en]) => {
       cancelAnimationFrame(raf);
-    }
-
-    ready = size();
-    if (ready) {
-      // Reduced motion still gets the field, it just holds still.
-      if (reduceMotion) draw(0);
-      else start();
-    }
-
-    // The hero changes height as webfonts swap and the shots settle, and none
-    // of that fires a window resize — so observe the box itself.
-    let rt = 0;
-    const ro = new ResizeObserver(() => {
-      clearTimeout(rt);
-      rt = window.setTimeout(() => {
-        const ok = size();
-        if (!ok) return;
-        if (!ready) {
-          ready = true;
-          if (reduceMotion) draw(0);
-          else start();
-        } else if (reduceMotion || !running) {
-          draw(0);
-        }
-      }, 120);
-    });
-    ro.observe(canvas!);
-
-    // Don't burn frames on a hero that has scrolled away, or a hidden tab.
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => (e.isIntersecting ? start() : stop())),
-      { threshold: 0 }
-    );
-    io.observe(hero);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stop();
-      else if (hero.getBoundingClientRect().bottom > 0) start();
-    });
+      if (en.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    }).observe(hero);
   })();
-
-
 </script>
