@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
-import { resultPage } from './_pages.js';
+import { resultPage, siteUrl, syncAudience } from './_pages.js';
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -8,28 +8,10 @@ const supabase = createClient(
 );
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const AUDIENCE_ID = process.env.RESEND_AUDIENCE_ID;
-const APP_URL = process.env.APP_URL || 'https://forgefit.fitness';
+const APP_URL = siteUrl();
 
-/**
- * Add a confirmed address to the Resend broadcast audience.
- *
- * This used to run in api/subscribe.js behind a hard-coded 700ms sleep, which
- * added that latency to every signup and — worse — put addresses into a
- * marketing audience before they had confirmed. Running it here means only
- * double opted-in people are ever added, and the signup path no longer sleeps.
- *
- * Never allowed to fail the confirmation: the user has done their part.
- */
-async function addToResendAudience(email) {
-  if (!AUDIENCE_ID) return;
-  try {
-    await resend.contacts.create({ audienceId: AUDIENCE_ID, email, unsubscribed: false });
-  } catch (err) {
-    // Duplicates throw, which is expected and harmless.
-    console.error('[WAITLIST] Resend audience add failed (non-fatal)', err);
-  }
-}
+// Only double opted-in people ever reach the broadcast list: it is filled here,
+// at confirmation, and never at sign-up.
 
 export default async function handler(req, res) {
   const { token } = req.query;
@@ -70,7 +52,8 @@ export default async function handler(req, res) {
     .update({
       status: 'confirmed',
       confirmation_timestamp: new Date().toISOString(),
-      confirmation_token: null,
+      // The token stays, so opening the link twice (or after an email scanner
+      // has) says "you're already in" instead of showing an error.
       confirmation_token_expires_at: null,
     })
     .eq('id', entry.id);
@@ -81,7 +64,7 @@ export default async function handler(req, res) {
   }
 
   // Now that consent is confirmed, add them to the broadcast audience.
-  await addToResendAudience(entry.email);
+  await syncAudience(resend, entry.email, false);
 
   return res.status(200).send(successPage(entry.waitlist_position, false));
 }

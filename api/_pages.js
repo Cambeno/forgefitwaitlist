@@ -4,6 +4,35 @@
  * (Vercel ignores files starting with `_`, so this never becomes an endpoint.)
  */
 
+/**
+ * The site's address. Trimmed because the Vercel variable was saved with a
+ * trailing line break, which ended up inside every link in every email.
+ */
+export function siteUrl() {
+  return (process.env.APP_URL || 'https://www.forgefit.fitness').trim().replace(/\/+$/, '');
+}
+
+/**
+ * Put an address on the Resend broadcast list, or take it off. Resend returns
+ * errors instead of throwing, so check for them. Never fails the request: the
+ * waitlist table is the source of truth.
+ */
+export async function syncAudience(resend, email, unsubscribed) {
+  const audienceId = process.env.RESEND_AUDIENCE_ID?.trim();
+  if (!audienceId) return;
+  try {
+    // Someone rejoining is already a contact, marked unsubscribed, and create()
+    // won't change that. So update first, and create only if they're new.
+    const { error } = await resend.contacts.update({ audienceId, email, unsubscribed });
+    if (!error) return;
+    if (unsubscribed) throw error;
+    const made = await resend.contacts.create({ audienceId, email, unsubscribed: false });
+    if (made.error) throw made.error;
+  } catch (err) {
+    console.error('[WAITLIST] Resend audience sync failed (non-fatal)', err);
+  }
+}
+
 /** Full-page result. `ember: false` for errors and unsubscribes. */
 export function resultPage({ title, heading, number, message, ember = false, share = false, appUrl }) {
   return `<!DOCTYPE html>

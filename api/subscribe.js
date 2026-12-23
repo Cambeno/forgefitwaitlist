@@ -1,12 +1,12 @@
 import { Resend } from 'resend';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
-import { confirmationEmail } from './_pages.js';
+import { confirmationEmail, siteUrl } from './_pages.js';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 // The Resend audience is populated at confirmation time (api/confirm.js), not
 // here — only double opted-in addresses belong in a broadcast audience.
-const APP_URL = process.env.APP_URL || 'https://forgefit.fitness';
+const APP_URL = siteUrl();
 const CONSENT_VERSION = 'v1.0';
 
 // NOTE ON CAPTCHA
