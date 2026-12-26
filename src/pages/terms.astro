@@ -8,6 +8,7 @@ const toc: [string, string][] = [
   ['ai', '4. AI-generated content'],
   ['health-data', '5. Apple Health'],
   ['ugc', '6. User content and community'],
+  ['forge', '6A. Forge gems and other rewards'],
   ['acceptable', '7. Acceptable use'],
   ['ip', '8. Intellectual property'],
   ['health', '9. Health and safety disclaimer'],
@@ -24,8 +25,8 @@ const toc: [string, string][] = [
 <Legal
   title="Terms of Service"
   description="ForgeFit terms of service: the rules for using the app, subscriptions, AI-generated content, Apple Health, user content and community standards, and the limits of our liability."
-  updated="3 August 2026"
-  version="3.0"
+  updated="26 December 2026"
+  version="3.2"
   toc={toc}
 >
   <p>
@@ -39,8 +40,8 @@ const toc: [string, string][] = [
   <p>
     ForgeFit is a workout logger and AI-assisted training planner. Features include exercise logging,
     training plans and templates, progress tracking, body measurements and progress photos,
-    achievements and ranks, Apple Health–based recovery insights, AI-generated workout suggestions and
-    coaching, programme critique, and optional social features.
+    achievements and ranks, weekly streaks, Apple Health–based recovery insights, AI-generated
+    workout suggestions and coaching, and programme critique.
   </p>
   <p>
     We may add, change or remove features at any time. Where a change materially reduces functionality
@@ -49,7 +50,10 @@ const toc: [string, string][] = [
 
   <h2 id="account">2. Your account</h2>
   <ul>
-    <li>You must be <strong>16 or older</strong> to use ForgeFit.</li>
+    <li>
+      You must be <strong>16 or older</strong> to use ForgeFit. On iOS we may check the age band Apple
+      holds for your account, and accounts below the minimum age cannot use the app.
+    </li>
     <li>You are responsible for keeping your password secure and for activity under your account.</li>
     <li>The information you provide must be accurate. You can update it in <em>Settings → Profile</em>.</li>
     <li>One account per person. Do not share login credentials.</li>
@@ -88,9 +92,8 @@ const toc: [string, string][] = [
 
   <h2 id="ai">4. AI-generated content</h2>
   <p>
-    ForgeFit uses third-party AI models: currently Anthropic's Claude for coaching, plans and
-    critique, and Google's Gemini for image generation, to produce workout plans, coaching responses,
-    progression suggestions and share images.
+    ForgeFit uses a third-party AI model, currently Anthropic's Claude, to produce workout plans,
+    coaching responses, progression suggestions and critiques.
   </p>
   <p>
     AI output is generated automatically and <strong>may contain mistakes.</strong>
@@ -98,6 +101,11 @@ const toc: [string, string][] = [
     deciding whether any AI suggestion is safe and appropriate for you. If you have an injury or
     medical condition, or are unsure, consult a qualified coach or healthcare professional before
     acting on AI output.
+  </p>
+  <p>
+    AI features are subject to daily usage limits, lower for guest accounts, which we may change. A
+    limit pauses that feature until it resets; it does not affect the rest of the app. AI features are
+    used only after you allow them, and you can switch them off in <em>Settings → Privacy</em>.
   </p>
   <p>
     You retain ownership of the content you submit to AI features. You are responsible for having the
@@ -108,16 +116,26 @@ const toc: [string, string][] = [
   <h2 id="health-data">5. Apple Health</h2>
   <p>
     If you connect Apple Health, ForgeFit <strong>reads</strong> a limited set of metrics (heart rate,
-    HRV, resting heart rate, sleep, steps, active energy) only to show you your recovery and readiness
-    and to scale AI suggestions. We never write to your Health record, never use Health data for
-    advertising, and never sell or share it. You can revoke access at any time in iOS Settings. See the
+    HRV, resting heart rate, breathing rate, sleep, steps, active energy and workouts) only to show you
+    your recovery and readiness and to scale AI suggestions. Recovery data is sent to our AI provider
+    only after you allow it. We never write to your Health record, never use Health data for
+    advertising, and never sell it. You can revoke access at any time in iOS Settings. See the
     <a href="/privacy">Privacy Policy</a> for full detail.
   </p>
 
   <h2 id="ugc">6. User content and community</h2>
+  <div class="callout">
+    <p>
+      <strong>Not in the current version.</strong> ForgeFit does not have social features today:
+      nothing you enter is shown to anyone else. This section applies if they return, and we will
+      tell you in the app first.
+    </p>
+  </div>
   <p>
-    ForgeFit includes optional social features that let you choose a username, connect with friends,
-    share workouts, and post comments. If you use them, this section applies.
+    ForgeFit includes social features: a username and profile (which starts public; you can make it
+    friends-only or private in <em>Settings → Privacy</em>), friends, a feed of finished workouts and
+    rewards, emoji reactions and a weekly Heat board. Your username, display name, profile photo and
+    workout titles are content you post, and this section applies to them.
   </p>
 
   <div class="callout">
@@ -151,7 +169,7 @@ const toc: [string, string][] = [
   <h3>Reporting, blocking and enforcement</h3>
   <ul>
     <li>
-      Every post, comment and profile can be <strong>reported</strong> from inside the app, or by
+      Every post, workout and profile can be <strong>reported</strong> from inside the app, or by
       emailing <a href="mailto:safety@forgefit.fitness">safety@forgefit.fitness</a>.
     </li>
     <li>
@@ -183,6 +201,25 @@ const toc: [string, string][] = [
     marketing without asking you first.
   </p>
 
+  <h2 id="forge">6A. Forge gems and other rewards</h2>
+  <ul>
+    <li>
+      Forge gems, flames, streaks, ranks, masteries and trophies are earned by training. <strong>They
+      cannot be bought</strong>, and no part of them is sold for money.
+    </li>
+    <li>
+      Gems are struck at random. The chance of each rarity is shown in the app before every strike.
+    </li>
+    <li>
+      Rewards have <strong>no monetary value</strong>, are not your property, and cannot be sold,
+      traded or transferred to another account. They are a licensed feature of the app.
+    </li>
+    <li>
+      We may rebalance odds, costs and reward rules, and may remove rewards gained through a bug,
+      cheating or fabricated data. Rewards end when your account is deleted.
+    </li>
+  </ul>
+
   <h2 id="acceptable">7. Acceptable use</h2>
   <p>You agree not to:</p>
   <ul>
@@ -194,6 +231,7 @@ const toc: [string, string][] = [
     <li>Interfere with the app's operation, introduce malware, or attempt to overwhelm our servers.</li>
     <li>Resell, sublicense or commercialise access to ForgeFit without our written permission.</li>
     <li>Harass, stalk or abuse other users, or evade a block or ban.</li>
+    <li>Log fabricated workouts or manipulate data to earn rewards or climb the Heat board.</li>
   </ul>
 
   <h2 id="ip">8. Intellectual property</h2>
@@ -233,7 +271,7 @@ const toc: [string, string][] = [
   <h2 id="termination">10. Termination</h2>
   <ul>
     <li>
-      You can delete your account at any time from <em>Settings → Delete Account</em>. This permanently
+      You can delete your account at any time from <em>Settings → Account → Delete Account</em>. This permanently
       deletes your account and all associated data.
     </li>
     <li>
